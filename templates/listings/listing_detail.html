@@ -1,0 +1,110 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+{% if is_fpo %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'organisations:fpo_dashboard' %}">
+  <i class="bi bi-house-door me-2" aria-hidden="true"></i>Organisation Overview
+</a>
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'listings:fpo_listings' %}">
+  <i class="bi bi-card-list me-2" aria-hidden="true"></i>FPO Listings
+</a>
+{% else %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'profiles:farmer_dashboard' %}">
+  <i class="bi bi-house-door me-2" aria-hidden="true"></i>Dashboard Overview
+</a>
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'listings:farmer_listings' %}">
+  <i class="bi bi-card-list me-2" aria-hidden="true"></i>My Listings
+</a>
+{% endif %}
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 mb-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3">
+    <div>
+      <span class="badge text-bg-{{ listing.statusColor }} mb-2">{{ listing.statusLabel }}</span>
+      <h1 class="h3 mb-1">{{ listing.title }}</h1>
+      <p class="small text-ks-muted mb-0">
+        Listing ID: <code>{{ listing.listingId }}</code> · Crop: <strong>{{ listing.cropName }}</strong> ({{ listing.varietyName }})
+      </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% if is_fpo %}{% url 'offers:fpo_compare_offers' listing.listingId %}{% else %}{% url 'offers:farmer_compare_offers' listing.listingId %}{% endif %}" class="btn btn-ks-primary btn-sm">
+        <i class="bi bi-columns-gap" aria-hidden="true"></i> Compare Offers ({{ listing.activeOfferCount|default:0 }})
+      </a>
+      {% if listing.listingStatus == 'active' or listing.listingStatus == 'draft' or listing.listingStatus == 'paused' or listing.listingStatus == 'partially_sold' %}
+      <a href="{% if is_fpo %}{% url 'listings:fpo_edit_listing' listing.listingId %}{% else %}{% url 'listings:farmer_edit_listing' listing.listingId %}{% endif %}" class="btn btn-ks-outline btn-sm">
+        <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+      </a>
+      {% endif %}
+
+      {% if listing.listingStatus == 'active' or listing.listingStatus == 'partially_sold' %}
+      <form method="post" action="{% if is_fpo %}{% url 'listings:fpo_pause_listing' listing.listingId %}{% else %}{% url 'listings:farmer_pause_listing' listing.listingId %}{% endif %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-ks-accent btn-sm">Pause Listing</button>
+      </form>
+      {% endif %}
+
+      {% if listing.listingStatus == 'draft' or listing.listingStatus == 'paused' %}
+      <form method="post" action="{% if is_fpo %}{% url 'listings:fpo_activate_listing' listing.listingId %}{% else %}{% url 'listings:farmer_activate_listing' listing.listingId %}{% endif %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-ks-primary btn-sm">Activate Listing</button>
+      </form>
+      {% endif %}
+
+      {% if listing.listingStatus != 'closed' and listing.listingStatus != 'sold' %}
+      <form method="post" action="{% if is_fpo %}{% url 'listings:fpo_close_listing' listing.listingId %}{% else %}{% url 'listings:farmer_close_listing' listing.listingId %}{% endif %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger btn-sm">Close Listing</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="ks-card p-4">
+  <h2 class="h5 mb-3">Produce &amp; Trade Terms</h2>
+  <div class="row g-3 small">
+    <div class="col-md-4">
+      <span class="d-block text-ks-muted">Available Quantity</span>
+      <strong>{{ listing.availableQuantity }} / {{ listing.totalQuantity }} {{ listing.unitCode }}</strong>
+    </div>
+    <div class="col-md-4">
+      <span class="d-block text-ks-muted">Asking Price</span>
+      <strong class="text-ks-green">INR {{ listing.askingPriceInr }} / {{ listing.unitCode }}</strong>
+      <span class="d-block text-ks-muted">({{ listing.askingPricePerUnitPaise }} paise)</span>
+    </div>
+    <div class="col-md-4">
+      <span class="d-block text-ks-muted">Quality Grade</span>
+      <strong>{{ listing.gradeCode }}</strong>
+    </div>
+    <div class="col-md-4">
+      <span class="d-block text-ks-muted">Location</span>
+      <strong>{{ listing.districtName }}, {{ listing.stateName }}</strong>
+    </div>
+    <div class="col-md-8">
+      <span class="d-block text-ks-muted">Pickup Area Summary</span>
+      <strong>{{ listing.pickupLocationSummary }}</strong>
+    </div>
+    <div class="col-md-4">
+      <span class="d-block text-ks-muted">Harvest Date</span>
+      <strong>{{ listing.harvestDate }}</strong>
+    </div>
+    <div class="col-md-4">
+      <span class="d-block text-ks-muted">Reserved Quantity</span>
+      <strong>{{ listing.reservedQuantity }} {{ listing.unitCode }}</strong>
+    </div>
+    <div class="col-md-4">
+      <span class="d-block text-ks-muted">Farmer UID</span>
+      <code>{{ listing.farmerUid }}</code>
+    </div>
+    {% if listing.description %}
+    <div class="col-12">
+      <span class="d-block text-ks-muted">Description</span>
+      <p class="mb-0">{{ listing.description }}</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

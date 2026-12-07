@@ -1,0 +1,250 @@
+/* ==========================================================================
+   KisanSetu Design System
+   Palette:
+     Primary Deep Agricultural Green: #1B4332
+     Secondary Forest Green:          #2D6A4F
+     Warm Cream Canvas:               #FAF8F2
+     Surface Tint:                    #F2EFE6
+     Muted Harvest Gold Accent:       #D4A017 / #E9C46A
+     Body Ink:                        #1E2923
+   ========================================================================== */
+
+:root {
+  --ks-green-dark: #1B4332;
+  --ks-green-mid: #2D6A4F;
+  --ks-green-soft: #D8F3DC;
+  --ks-cream: #FAF8F2;
+  --ks-surface: #F2EFE6;
+  --ks-gold: #D4A017;
+  --ks-gold-soft: #F7EAC4;
+  --ks-ink: #1E2923;
+  --ks-muted: #4A5D52;
+  --ks-border: #E2DDD0;
+  --ks-white: #FFFFFF;
+  --ks-shadow-sm: 0 2px 8px rgba(27, 67, 50, 0.06);
+  --ks-shadow-md: 0 8px 24px rgba(27, 67, 50, 0.09);
+  --ks-radius: 14px;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--ks-cream);
+  color: var(--ks-ink);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+/* Typography & Accessibility */
+h1, h2, h3, h4, h5 {
+  color: var(--ks-ink);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.text-ks-muted {
+  color: var(--ks-muted) !important;
+}
+
+.text-ks-green {
+  color: var(--ks-green-dark) !important;
+}
+
+/* Navigation */
+.ks-navbar {
+  background-color: var(--ks-white);
+  border-bottom: 1px solid var(--ks-border);
+  box-shadow: 0 1px 4px rgba(27, 67, 50, 0.04);
+}
+
+.ks-navbar .nav-link {
+  color: var(--ks-ink);
+  font-weight: 500;
+  padding: 0.55rem 0.9rem;
+  border-radius: 8px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ks-navbar .nav-link:hover,
+.ks-navbar .nav-link.active {
+  background-color: var(--ks-green-soft);
+  color: var(--ks-green-dark);
+}
+
+/* Buttons (consistent hierarchy & 44px accessible touch targets) */
+.btn-ks-primary {
+  background-color: var(--ks-green-dark);
+  border-color: var(--ks-green-dark);
+  color: var(--ks-cream);
+  font-weight: 600;
+  padding: 0.65rem 1.35rem;
+  border-radius: 10px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-ks-primary:hover,
+.btn-ks-primary:focus {
+  background-color: var(--ks-green-mid);
+  border-color: var(--ks-green-mid);
+  color: var(--ks-white);
+}
+
+.btn-ks-outline {
+  background-color: transparent;
+  border: 1.5px solid var(--ks-green-dark);
+  color: var(--ks-green-dark);
+  font-weight: 600;
+  padding: 0.65rem 1.35rem;
+  border-radius: 10px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.btn-ks-outline:hover,
+.btn-ks-outline:focus {
+  background-color: var(--ks-green-soft);
+  border-color: var(--ks-green-dark);
+  color: var(--ks-green-dark);
+}
+
+.btn-ks-accent {
+  background-color: var(--ks-gold-soft);
+  border: 1px solid var(--ks-gold);
+  color: var(--ks-ink);
+  font-weight: 600;
+  border-radius: 10px;
+  min-height: 44px;
+}
+
+/* Cards & Surfaces */
+.ks-card {
+  background-color: var(--ks-white);
+  border: 1px solid var(--ks-border);
+  border-radius: var(--ks-radius);
+  box-shadow: var(--ks-shadow-sm);
+}
+
+.ks-surface-warm {
+  background-color: var(--ks-surface);
+  border-top: 1px solid var(--ks-border);
+  border-bottom: 1px solid var(--ks-border);
+}
+
+.ks-section {
+  padding: 3.75rem 0;
+}
+
+.ks-hero {
+  padding: 3.25rem 0 3.75rem;
+  background-color: var(--ks-cream);
+}
+
+.ks-hero-title {
+  font-size: clamp(2rem, 3.8vw, 3rem);
+  line-height: 1.15;
+  color: var(--ks-green-dark);
+}
+
+/* Badges & Pills */
+.ks-pill-region {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background-color: var(--ks-gold-soft);
+  color: var(--ks-ink);
+  border: 1px solid rgba(212, 160, 23, 0.45);
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.ks-badge-demo {
+  background-color: var(--ks-gold-soft);
+  color: #5C4304;
+  border: 1px solid rgba(212, 160, 23, 0.5);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+}
+
+.ks-badge-verified {
+  background-color: var(--ks-green-soft);
+  color: var(--ks-green-dark);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+}
+
+.ks-step-num {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background-color: var(--ks-green-dark);
+  color: var(--ks-cream);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ks-icon-box {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background-color: var(--ks-green-soft);
+  color: var(--ks-green-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+
+/* Footer */
+.ks-footer {
+  background-color: var(--ks-green-dark);
+  color: #E7ECE8;
+  padding: 3rem 0 1.75rem;
+}
+
+.ks-footer a {
+  color: #D8F3DC;
+  text-decoration: none;
+}
+
+.ks-footer a:hover {
+  color: var(--ks-gold-soft);
+  text-decoration: underline;
+}
+
+.ks-footer-divider {
+  border-color: rgba(250, 248, 242, 0.16);
+}
+
+/* Form controls */
+.form-control,
+.form-select {
+  border-radius: 10px;
+  border-color: var(--ks-border);
+  min-height: 44px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--ks-green-mid);
+  box-shadow: 0 0 0 0.2rem rgba(45, 106, 79, 0.18);
+}

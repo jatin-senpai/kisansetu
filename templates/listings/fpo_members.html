@@ -1,0 +1,77 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'organisations:fpo_dashboard' %}">
+  <i class="bi bi-house-door me-2" aria-hidden="true"></i>Organisation Overview
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'organisations:fpo_profile' %}">
+  <i class="bi bi-buildings me-2" aria-hidden="true"></i>FPO Profile
+</a>
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'listings:fpo_members' %}">
+  <i class="bi bi-people me-2" aria-hidden="true"></i>Member Management
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'listings:fpo_listings' %}">
+  <i class="bi bi-card-list me-2" aria-hidden="true"></i>Farmer Listings
+</a>
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 mb-4">
+  <h1 class="h4 mb-1">FPO Member Authorisation</h1>
+  <p class="small text-ks-muted mb-3">
+    Only farmers explicitly authorised under your FPO organisation can have listings managed by your operator account.
+  </p>
+
+  <form method="post" action="{% url 'listings:fpo_members' %}" class="row g-2 align-items-end">
+    {% csrf_token %}
+    <div class="col-md-6">
+      <label for="id_farmerIdentifier" class="form-label small fw-semibold">Farmer Email, Username, or UID</label>
+      <input type="text" class="form-control" id="id_farmerIdentifier" name="farmerIdentifier" placeholder="e.g., farmer1@example.in or gurpreet_singh_ldh" required>
+    </div>
+    <div class="col-md-3">
+      <label for="id_memberRole" class="form-label small fw-semibold">Member Role</label>
+      <select class="form-select" id="id_memberRole" name="memberRole">
+        <option value="member" selected>Member</option>
+        <option value="aggregator">Aggregator</option>
+      </select>
+    </div>
+    <div class="col-md-3 d-grid">
+      <button type="submit" class="btn btn-ks-primary">Authorise Farmer</button>
+    </div>
+  </form>
+</div>
+
+{% if firebase_error %}
+<div class="alert alert-warning small mb-4">{{ firebase_error }}</div>
+{% endif %}
+
+<div class="ks-card p-4">
+  <h2 class="h5 mb-3">Authorised Active Farmer Members ({{ members|length }})</h2>
+  {% if members %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Farmer Name</th>
+          <th>Username / UID</th>
+          <th>Location</th>
+          <th>Role</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in members %}
+        <tr>
+          <td><strong>{{ m.fullName }}</strong></td>
+          <td>@{{ m.username }} <br><code>{{ m.uid }}</code></td>
+          <td>{{ m.districtName }}, {{ m.stateCode }}</td>
+          <td class="text-capitalize">{{ m.memberRole }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="small text-ks-muted mb-0">No active farmer members authorised yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

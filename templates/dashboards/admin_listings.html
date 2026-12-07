@@ -1,0 +1,59 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'accounts:admin_dashboard' %}">Admin Overview</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'accounts:admin_users' %}">User Management</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'accounts:admin_verifications' %}">Verification Requests</a>
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'accounts:admin_listings' %}">Listing Moderation</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'accounts:admin_orders' %}">Orders &amp; Disputes</a>
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 mb-4">
+  <h1 class="h3 mb-1">Listing Moderation</h1>
+  <p class="small text-ks-muted mb-0">Review produce listings across Punjab &amp; Haryana and enforce marketplace quality rules.</p>
+</div>
+
+{% if firebase_error %}<div class="alert alert-warning small mb-4">{{ firebase_error }}</div>{% endif %}
+
+<div class="ks-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Listing</th>
+          <th>Seller UID</th>
+          <th>Quantity &amp; Rate</th>
+          <th>Status</th>
+          <th class="text-end">Moderate</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in listings %}
+        <tr>
+          <td><strong>{{ item.title }}</strong><br><code>{{ item.listingId }}</code></td>
+          <td><code>{{ item.farmerUid }}</code></td>
+          <td>{{ item.availableQuantity }} {{ item.unitCode }} · INR {{ item.askingPriceInr }}</td>
+          <td><span class="badge text-bg-{{ item.statusColor }}">{{ item.statusLabel }}</span></td>
+          <td class="text-end">
+            <form method="post" class="d-inline-flex gap-1">
+              {% csrf_token %}
+              <input type="hidden" name="listingId" value="{{ item.listingId }}">
+              <select name="newStatus" class="form-select form-select-sm">
+                <option value="active">Approve / Active</option>
+                <option value="paused">Pause</option>
+                <option value="rejected">Reject</option>
+                <option value="closed">Close</option>
+              </select>
+              <button type="submit" class="btn btn-ks-outline btn-sm">Apply</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-ks-muted py-4">No listings found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

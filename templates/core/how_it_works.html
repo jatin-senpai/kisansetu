@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="ks-section">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width: 680px;">
+      <span class="ks-pill-region mb-2">Workflow Guide</span>
+      <h1 class="mb-2">How Each Role Uses KisanSetu</h1>
+      <p class="text-ks-muted mb-0">Every step from farm listing to delivery confirmation is verified by our backend rules.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="ks-card p-4 h-100">
+          <h2 class="h5 text-ks-green mb-2"><i class="bi bi-sun me-2" aria-hidden="true"></i>Farmers</h2>
+          <ol class="small text-ks-muted d-grid gap-2 mb-0 ps-3">
+            <li>Register and complete farm profile details (district, village, acres).</li>
+            <li>Check nearby Punjab/Haryana mandi prices to set a fair asking price.</li>
+            <li>Publish a produce listing with crop, variety, grade, quantity, and unit.</li>
+            <li>Compare incoming buyer offers, counter if needed, or accept to lock an order.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="ks-card p-4 h-100">
+          <h2 class="h5 text-ks-green mb-2"><i class="bi bi-building me-2" aria-hidden="true"></i>Buyers &amp; Millers</h2>
+          <ol class="small text-ks-muted d-grid gap-2 mb-0 ps-3">
+            <li>Create a buyer profile with business type and operating districts.</li>
+            <li>Search active listings by crop, district, quantity, and asking rate.</li>
+            <li>Submit structured offers with offered price, quantity, and pickup preference.</li>
+            <li>Track confirmed orders, assigned transport, and declare off-platform payments.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="ks-card p-4 h-100">
+          <h2 class="h5 text-ks-green mb-2"><i class="bi bi-people me-2" aria-hidden="true"></i>FPO Operators</h2>
+          <ol class="small text-ks-muted d-grid gap-2 mb-0 ps-3">
+            <li>Manage your FPO organisation profile and verify member farmers.</li>
+            <li>Publish or manage produce listings strictly for authorised FPO members.</li>
+            <li>Monitor member offers and order fulfilment status from one dashboard.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="ks-card p-4 h-100">
+          <h2 class="h5 text-ks-green mb-2"><i class="bi bi-truck me-2" aria-hidden="true"></i>Transporters</h2>
+          <ol class="small text-ks-muted d-grid gap-2 mb-0 ps-3">
+            <li>Maintain transporter verification and vehicle readiness details.</li>
+            <li>View only the pickup and drop-off jobs assigned to you.</li>
+            <li>Update milestones: Scheduled → Picked Up → In Transit → Delivered.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

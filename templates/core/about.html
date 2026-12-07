@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="ks-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <span class="ks-pill-region mb-3">About KisanSetu</span>
+        <h1 class="mb-3">Improving Agricultural Market Linkages Across Punjab &amp; Haryana</h1>
+        <p class="lead text-ks-muted mb-4">
+          KisanSetu is a college capstone MVP built to solve two practical challenges faced by smallholder farmers and FPOs: fragmented buyer discovery and unclear reference pricing.
+        </p>
+
+        <div class="row g-4 mb-4">
+          <div class="col-md-6">
+            <div class="ks-card p-4 h-100">
+              <h2 class="h5 text-ks-green mb-2">Why Punjab &amp; Haryana First?</h2>
+              <p class="small text-ks-muted mb-0">
+                Both states form India's primary wheat and paddy/basmati grain belt, with dense APMC mandi networks and active FPO collectives. Focusing on Punjab and Haryana keeps crop varieties, units (Quintal/KG), and mandi directories accurate.
+              </p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="ks-card p-4 h-100">
+              <h2 class="h5 text-ks-green mb-2">Modular Architecture</h2>
+              <p class="small text-ks-muted mb-0">
+                Built as a Django + DRF Modular Monolith backed exclusively by Firebase Realtime Database and Firebase Authentication, ensuring atomic quantity reservations, strict server-side role enforcement, and complete audit trails.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ks-card p-4">
+          <h2 class="h5 mb-2">MVP Scope &amp; Payment Transparency</h2>
+          <p class="small text-ks-muted mb-0">
+            In this academic MVP, payments between buyers and farmers are settled off-platform (such as NEFT, RTGS, UPI, or mandi settlement) and declared on KisanSetu as auditable payment records. No live payment gateway or escrow is operated.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

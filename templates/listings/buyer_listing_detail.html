@@ -1,0 +1,108 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'profiles:buyer_dashboard' %}">
+  <i class="bi bi-house-door me-2" aria-hidden="true"></i>Dashboard Overview
+</a>
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'listings:buyer_browse' %}">
+  <i class="bi bi-search me-2" aria-hidden="true"></i>Browse Crops
+</a>
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="mb-3">
+  <a href="{% url 'listings:buyer_browse' %}" class="small text-ks-green text-decoration-none">
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to Browse Crops
+  </a>
+</div>
+
+<div class="ks-card p-4 mb-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3">
+    <div>
+      <span class="badge text-bg-{{ listing.statusColor }} mb-2">{{ listing.statusLabel }}</span>
+      <h1 class="h3 mb-1">{{ listing.title }}</h1>
+      <p class="small text-ks-muted mb-0">
+        {{ listing.cropName }} · {{ listing.varietyName }} · Grade {{ listing.gradeCode }}
+      </p>
+    </div>
+    <div>
+      <a href="{% url 'offers:buyer_create_offer' listing.listingId %}" class="btn btn-ks-primary">
+        <i class="bi bi-send" aria-hidden="true"></i>
+        <span>Submit Offer</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="ks-card p-4 h-100">
+      <h2 class="h5 mb-3">Listing Specifications</h2>
+      <div class="row g-3 small">
+        <div class="col-md-6">
+          <span class="d-block text-ks-muted">Available Quantity</span>
+          <strong>{{ listing.availableQuantity }} {{ listing.unitCode }}</strong>
+          <span class="text-ks-muted">(of {{ listing.totalQuantity }} {{ listing.unitCode }})</span>
+        </div>
+        <div class="col-md-6">
+          <span class="d-block text-ks-muted">Asking Price</span>
+          <strong class="text-ks-green fs-5">INR {{ listing.askingPriceInr }} / {{ listing.unitCode }}</strong>
+        </div>
+        <div class="col-md-6">
+          <span class="d-block text-ks-muted">Location</span>
+          <strong>{{ listing.districtName }}, {{ listing.stateName }}</strong>
+        </div>
+        <div class="col-md-6">
+          <span class="d-block text-ks-muted">Harvest Date</span>
+          <strong>{{ listing.harvestDate }}</strong>
+        </div>
+        <div class="col-12">
+          <span class="d-block text-ks-muted">Pickup Area Summary</span>
+          <strong>{{ listing.pickupLocationSummary }}</strong>
+        </div>
+        {% if listing.description %}
+        <div class="col-12">
+          <span class="d-block text-ks-muted">Description</span>
+          <p class="mb-0">{{ listing.description }}</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="ks-card p-4 h-100">
+      <h2 class="h5 mb-3">Seller Public Profile</h2>
+      <div class="d-grid gap-2 small">
+        <div>
+          <span class="d-block text-ks-muted">Seller Name</span>
+          <strong>{{ listing.sellerPublicProfile.displayName }}</strong>
+        </div>
+        <div>
+          <span class="d-block text-ks-muted">District</span>
+          <strong>{{ listing.sellerPublicProfile.districtName }}, {{ listing.sellerPublicProfile.stateName }}</strong>
+        </div>
+        {% if listing.sellerPublicProfile.orgName %}
+        <div>
+          <span class="d-block text-ks-muted">FPO Affiliation</span>
+          <strong>{{ listing.sellerPublicProfile.orgName }}</strong>
+        </div>
+        {% endif %}
+        <div>
+          <span class="d-block text-ks-muted">Verification Badge</span>
+          <span class="ks-badge-verified text-capitalize">{{ listing.sellerPublicProfile.verificationBadge }}</span>
+        </div>
+        <div>
+          <span class="d-block text-ks-muted">Completed Orders</span>
+          <strong>{{ listing.sellerPublicProfile.completedOrdersCount }}</strong>
+        </div>
+      </div>
+      <hr class="my-3">
+      <p class="small text-ks-muted mb-0">
+        <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>
+        Direct contact details remain private until an offer is accepted and an order is confirmed.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

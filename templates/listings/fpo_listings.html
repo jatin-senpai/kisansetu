@@ -1,0 +1,82 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'organisations:fpo_dashboard' %}">
+  <i class="bi bi-house-door me-2" aria-hidden="true"></i>Organisation Overview
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'organisations:fpo_profile' %}">
+  <i class="bi bi-buildings me-2" aria-hidden="true"></i>FPO Profile
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'listings:fpo_members' %}">
+  <i class="bi bi-people me-2" aria-hidden="true"></i>Member Management
+</a>
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'listings:fpo_listings' %}">
+  <i class="bi bi-card-list me-2" aria-hidden="true"></i>Farmer Listings
+</a>
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 mb-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <h1 class="h3 mb-1">Organisation Produce Listings</h1>
+      <p class="small text-ks-muted mb-0">Authorised member farmers: <strong>{{ members|length }}</strong></p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'listings:fpo_members' %}" class="btn btn-ks-outline btn-sm">Manage Members</a>
+      <a href="{% url 'listings:fpo_create_listing' %}" class="btn btn-ks-primary btn-sm">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        <span>Create Member Listing</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+{% if firebase_error %}
+<div class="alert alert-warning small mb-4">{{ firebase_error }}</div>
+{% endif %}
+
+<div class="ks-card overflow-hidden">
+  {% if listings %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Listing</th>
+          <th>Farmer UID</th>
+          <th>Available Qty</th>
+          <th>Asking Price</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in listings %}
+        <tr>
+          <td>
+            <a href="{% url 'listings:fpo_listing_detail' item.listingId %}" class="fw-semibold text-ks-green text-decoration-none">
+              {{ item.title }}
+            </a>
+            <div class="text-ks-muted">{{ item.cropName }} · {{ item.districtName }}, {{ item.stateName }}</div>
+          </td>
+          <td><code>{{ item.farmerUid }}</code></td>
+          <td><strong>{{ item.availableQuantity }}</strong> / {{ item.totalQuantity }} {{ item.unitCode }}</td>
+          <td><strong>INR {{ item.askingPriceInr }}</strong> / {{ item.unitCode }}</td>
+          <td><span class="badge text-bg-{{ item.statusColor }}">{{ item.statusLabel }}</span></td>
+          <td class="text-end">
+            <a href="{% url 'listings:fpo_listing_detail' item.listingId %}" class="btn btn-outline-secondary btn-sm">View</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="p-5 text-center">
+    <h2 class="h5 mb-2">No Organisation Listings Yet</h2>
+    <p class="small text-ks-muted mb-3">Authorise member farmers and create listings on their behalf.</p>
+    <a href="{% url 'listings:fpo_create_listing' %}" class="btn btn-ks-primary">Create FPO Listing</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

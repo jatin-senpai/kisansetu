@@ -1,0 +1,74 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'profiles:farmer_dashboard' %}">
+  <i class="bi bi-house-door me-2" aria-hidden="true"></i>Dashboard Overview
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'listings:farmer_listings' %}">
+  <i class="bi bi-card-list me-2" aria-hidden="true"></i>My Listings
+</a>
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 p-md-5">
+  <h1 class="h4 mb-1">Register a Farm Parcel</h1>
+  <p class="small text-ks-muted mb-4">Add land parcel details so you can link produce listings to a verified farm.</p>
+
+  <form method="post" action="{% url 'listings:farmer_create_farm' %}">
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label for="id_farmName" class="form-label fw-semibold">Farm / Plot Label</label>
+        <input type="text" class="form-control" id="id_farmName" name="farmName" placeholder="e.g., Gill Chak North Plot" required>
+      </div>
+      <div class="col-md-6">
+        <label for="id_areaInAcres" class="form-label fw-semibold">Area (Acres)</label>
+        <input type="number" min="1" class="form-control" id="id_areaInAcres" name="areaInAcres" value="5" required>
+      </div>
+      <div class="col-md-6">
+        <label for="id_stateCode" class="form-label fw-semibold">State</label>
+        <select class="form-select" id="id_stateCode" name="stateCode">
+          <option value="PB">Punjab</option>
+          <option value="HR">Haryana</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label for="id_districtName" class="form-label fw-semibold">District</label>
+        <input type="text" class="form-control" id="id_districtName" name="districtName" list="ks-farm-districts" value="{{ current_user.district_name }}" required>
+        <datalist id="ks-farm-districts">
+          {% for d in punjab_districts %}<option value="{{ d }}">{% endfor %}
+          {% for d in haryana_districts %}<option value="{{ d }}">{% endfor %}
+        </datalist>
+      </div>
+      <div class="col-md-6">
+        <label for="id_tehsilOrBlock" class="form-label fw-semibold">Tehsil / Block</label>
+        <input type="text" class="form-control" id="id_tehsilOrBlock" name="tehsilOrBlock" placeholder="e.g., Jagraon" required>
+      </div>
+      <div class="col-md-6">
+        <label for="id_villageName" class="form-label fw-semibold">Village Name</label>
+        <input type="text" class="form-control" id="id_villageName" name="villageName" placeholder="e.g., Sidhwan Bet" required>
+      </div>
+      <div class="col-md-6">
+        <label for="id_irrigationType" class="form-label fw-semibold">Irrigation Type</label>
+        <select class="form-select" id="id_irrigationType" name="irrigationType">
+          {% for it in irrigation_types %}
+          <option value="{{ it }}">{{ it|title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label for="id_soilType" class="form-label fw-semibold">Soil Type</label>
+        <select class="form-select" id="id_soilType" name="soilType">
+          {% for st in soil_types %}
+          <option value="{{ st }}">{{ st|title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-ks-primary">Save Farm</button>
+        <a href="{% url 'listings:farmer_listings' %}" class="btn btn-ks-outline">Cancel</a>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

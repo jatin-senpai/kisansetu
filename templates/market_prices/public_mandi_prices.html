@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="ks-section">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+      <div>
+        {% if using_illustrative_fallback %}
+        <span class="ks-badge-demo mb-2 d-inline-block">Illustrative Sample Only — Configure Firebase in .env for Verified Mandi Rates</span>
+        {% else %}
+        <span class="ks-badge-verified mb-2 d-inline-block">Source-Attributed Mandi Reference Rates</span>
+        {% endif %}
+        <h1 class="mb-1">Mandi Price Discovery</h1>
+        <p class="text-ks-muted mb-0">
+          Reference mandi rates across Punjab and Haryana always display market name, unit, observation date, freshness indicator, and verified source.
+        </p>
+      </div>
+      {% if current_user and current_user.role == "admin" %}
+      <a href="{% url 'market_prices:admin_mandi_prices' %}" class="btn btn-ks-primary">Manage Mandi Prices</a>
+      {% endif %}
+    </div>
+
+    {% if using_illustrative_fallback %}
+    <div class="alert alert-warning border-warning-subtle small mb-4" role="note">
+      <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
+      <strong>Transparency Notice:</strong> Firebase credentials are not configured in <code>.env</code>. The two rows below are fictional illustrative examples from our schema documentation—never live market prices.
+    </div>
+    {% endif %}
+
+    {% if firebase_error %}
+    <div class="alert alert-warning small mb-4">{{ firebase_error }}</div>
+    {% endif %}
+
+    {% if not using_illustrative_fallback %}
+    <form method="get" action="{% url 'market_prices:public_mandi_prices' %}" class="ks-card p-3 p-md-4 mb-4">
+      <div class="row g-3 small align-items-end">
+        <div class="col-md-2">
+          <label class="form-label fw-semibold">State</label>
+          <select name="stateCode" class="form-select">
+            <option value="">All (PB &amp; HR)</option>
+            <option value="PB" {% if filters.stateCode == "PB" %}selected{% endif %}>Punjab</option>
+            <option value="HR" {% if filters.stateCode == "HR" %}selected{% endif %}>Haryana</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">Mandi Market</label>
+          <select name="mandiId" class="form-select">
+            <option value="">All Mandis</option>
+            {% for m in mandis %}
+            <option value="{{ m.mandiId }}" {% if filters.mandiId == m.mandiId %}selected{% endif %}>{{ m.marketName }} ({{ m.stateCode }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">Commodity</label>
+          <select name="cropId" class="form-select">
+            <option value="">All Crops</option>
+            {% for c in crops %}
+            <option value="{{ c.cropId }}" {% if filters.cropId == c.cropId %}selected{% endif %}>{{ c.cropName }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-semibold">From Date</label>
+          <input type="date" name="fromDate" class="form-control" value="{{ filters.fromDate }}">
+        </div>
+        <div class="col-md-2 d-grid">
+          <button type="submit" class="btn btn-ks-primary">Filter Rates</button>
+        </div>
+      </div>
+    </form>
+    {% endif %}
+
+    <div class="ks-card overflow-hidden">
+      {% if prices %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th>State &amp; District</th>
+              <th>Mandi Market</th>
+              <th>Commodity &amp; Variety</th>
+              <th>Min – Max (INR)</th>
+              <th>Modal Price</th>
+              <th>Observed Date &amp; Freshness</th>
+              <th>Source &amp; Import Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in prices %}
+            <tr>
+              <td><strong>{{ p.districtName }}</strong><br><small class="text-ks-muted">{{ p.stateName }}</small></td>
+              <td>{{ p.marketName }}</td>
+              <td><strong>{{ p.cropName }}</strong><br><small class="text-ks-muted">{{ p.varietyName }}</small></td>
+              <td>INR {{ p.minPriceInr }} – {{ p.maxPriceInr }} / {{ p.unitCode }}</td>
+              <td class="fw-bold text-ks-green">INR {{ p.modalPriceInr }} / {{ p.unitCode }}</td>
+              <td>
+                <span class="d-block">{{ p.observedDate }}</span>
+                {% if p.freshnessLabel %}
+                <span class="badge text-bg-{{ p.freshnessColor }}">{{ p.freshnessLabel }}</span>
+                {% else %}
+                <span class="badge text-bg-warning">Illustrative</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="d-block">{{ p.sourceName }}</span>
+                <small class="text-ks-muted">Imported: {{ p.importedAt }}</small>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="p-5 text-center">
+        <h2 class="h5 mb-2">No Verified Mandi Price Records Available</h2>
+        <p class="small text-ks-muted mb-0">
+          Verified AGMARKNET or admin-entered mandi rates will appear here once imported. KisanSetu never fabricates market prices.
+        </p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

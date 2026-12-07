@@ -1,0 +1,85 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'accounts:admin_dashboard' %}">Admin Overview</a>
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'accounts:admin_users' %}">User Management</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'accounts:admin_verifications' %}">Verification Requests</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'accounts:admin_listings' %}">Listing Moderation</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'accounts:admin_orders' %}">Orders &amp; Disputes</a>
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 mb-4">
+  <h1 class="h3 mb-1">User Management</h1>
+  <p class="small text-ks-muted mb-3">Filter registered accounts and activate or suspend access.</p>
+  <form method="get" class="row g-2 small align-items-end">
+    <div class="col-md-4">
+      <label class="form-label fw-semibold">Role</label>
+      <select name="role" class="form-select">
+        <option value="">All Roles</option>
+        {% for r in roles %}
+        <option value="{{ r }}" {% if role_filter == r %}selected{% endif %}>{{ r }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold">Account Status</label>
+      <select name="status" class="form-select">
+        <option value="">All Statuses</option>
+        <option value="active" {% if status_filter == "active" %}selected{% endif %}>Active</option>
+        <option value="suspended" {% if status_filter == "suspended" %}selected{% endif %}>Suspended</option>
+      </select>
+    </div>
+    <div class="col-md-4 d-grid">
+      <button type="submit" class="btn btn-ks-primary">Filter Users</button>
+    </div>
+  </form>
+</div>
+
+{% if firebase_error %}<div class="alert alert-warning small mb-4">{{ firebase_error }}</div>{% endif %}
+
+<div class="ks-card overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>User</th>
+          <th>Role</th>
+          <th>Location</th>
+          <th>Verification</th>
+          <th>Status</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td><strong>{{ u.fullName }}</strong><br><code>{{ u.uid }}</code></td>
+          <td class="text-capitalize">{{ u.role }}</td>
+          <td>{{ u.districtName }}, {{ u.stateCode }}</td>
+          <td class="text-capitalize">{{ u.verificationStatus }}</td>
+          <td class="text-capitalize">{{ u.accountStatus }}</td>
+          <td class="text-end">
+            {% if u.uid != current_user.uid %}
+            <form method="post" class="d-inline">
+              {% csrf_token %}
+              <input type="hidden" name="uid" value="{{ u.uid }}">
+              {% if u.accountStatus == "active" %}
+              <input type="hidden" name="accountStatus" value="suspended">
+              <button type="submit" class="btn btn-outline-danger btn-sm">Suspend</button>
+              {% else %}
+              <input type="hidden" name="accountStatus" value="active">
+              <button type="submit" class="btn btn-ks-primary btn-sm">Activate</button>
+              {% endif %}
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-ks-muted py-4">No users found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

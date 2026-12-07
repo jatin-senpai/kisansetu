@@ -1,0 +1,150 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+{% if role_mode == "buyer" %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'offers:buyer_offers' %}">My Submitted Offers</a>
+{% elif role_mode == "fpo_operator" %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'offers:fpo_offers' %}">FPO Offers</a>
+{% else %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'offers:farmer_offers' %}">Incoming Offers</a>
+{% endif %}
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 mb-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3">
+    <div>
+      <span class="badge text-bg-{{ offer.statusColor }} mb-2">{{ offer.statusLabel }} (v{{ offer.currentVersion }})</span>
+      <h1 class="h3 mb-1">{{ offer.listingTitle }}</h1>
+      <p class="small text-ks-muted mb-0">
+        Offer ID: <code>{{ offer.offerId }}</code> · Crop: <strong>{{ offer.cropName }}</strong>
+      </p>
+    </div>
+
+    {% if offer.offerStatus == "pending" or offer.offerStatus == "countered" %}
+    <div class="d-flex flex-wrap gap-2">
+      {% if role_mode == "buyer" %}
+      <form method="post" action="{% url 'offers:buyer_withdraw_offer' offer.offerId %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger btn-sm">Withdraw Offer</button>
+      </form>
+      {% elif role_mode == "fpo_operator" %}
+      <form method="post" action="{% url 'orders:fpo_accept_offer' offer.offerId %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-ks-primary btn-sm">Accept Offer &amp; Create Order</button>
+      </form>
+      <form method="post" action="{% url 'offers:fpo_reject_offer' offer.offerId %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger btn-sm">Reject Offer</button>
+      </form>
+      {% else %}
+      <form method="post" action="{% url 'orders:farmer_accept_offer' offer.offerId %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-ks-primary btn-sm">Accept Offer &amp; Create Order</button>
+      </form>
+      <form method="post" action="{% url 'offers:farmer_reject_offer' offer.offerId %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger btn-sm">Reject Offer</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="ks-card p-4 h-100">
+      <h2 class="h5 mb-3">Current Offer Terms</h2>
+      <div class="row g-3 small">
+        <div class="col-6">
+          <span class="d-block text-ks-muted">Offered Quantity</span>
+          <strong>{{ offer.offeredQuantity }} {{ offer.unitCode }}</strong>
+        </div>
+        <div class="col-6">
+          <span class="d-block text-ks-muted">Offered Rate</span>
+          <strong class="text-ks-green">INR {{ offer.offeredPriceInr }} / {{ offer.unitCode }}</strong>
+        </div>
+        <div class="col-6">
+          <span class="d-block text-ks-muted">Total Offer Value</span>
+          <strong>INR {{ offer.totalAmountInr }}</strong>
+        </div>
+        <div class="col-6">
+          <span class="d-block text-ks-muted">Proposed Pickup Date</span>
+          <strong>{{ offer.proposedPickupDate }}</strong>
+        </div>
+        <div class="col-12">
+          <span class="d-block text-ks-muted">Transport &amp; Delivery Terms</span>
+          <strong>{{ offer.deliveryPreferenceLabel }}</strong>
+        </div>
+        <div class="col-12">
+          <span class="d-block text-ks-muted">Counterparty</span>
+          {% if role_mode == "buyer" %}
+          <strong>Seller: {{ farmerPublicProfile.displayName }}</strong> ({{ farmerPublicProfile.districtName }}, {{ farmerPublicProfile.stateName }})
+          {% else %}
+          <strong>Buyer: {{ buyerPublicProfile.displayName }}</strong> ({{ buyerPublicProfile.districtName }}, {{ buyerPublicProfile.stateName }})
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if offer.offerStatus == "pending" or offer.offerStatus == "countered" %}
+  <div class="col-lg-5">
+    <div class="ks-card p-4 h-100">
+      <h2 class="h5 mb-3">Send Counteroffer</h2>
+      <form method="post" action="{% if role_mode == 'buyer' %}{% url 'offers:buyer_counter_offer' offer.offerId %}{% elif role_mode == 'fpo_operator' %}{% url 'offers:fpo_counter_offer' offer.offerId %}{% else %}{% url 'offers:farmer_counter_offer' offer.offerId %}{% endif %}">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Quantity ({{ offer.unitCode }})</label>
+          <input type="number" min="1" name="offeredQuantity" class="form-control" value="{{ offer.offeredQuantity }}" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Counter Price (INR / {{ offer.unitCode }})</label>
+          <input type="text" name="offeredPriceInr" class="form-control" placeholder="e.g., 2440" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Message / Note</label>
+          <textarea name="notes" rows="2" class="form-control" placeholder="Explain your revised terms..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-ks-primary btn-sm w-100">Submit Counteroffer</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="ks-card p-4">
+  <h2 class="h5 mb-3">Immutable Negotiation History (Offer Versions)</h2>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Version</th>
+          <th>Action</th>
+          <th>Actor Role</th>
+          <th>Quantity</th>
+          <th>Price / Unit</th>
+          <th>Total</th>
+          <th>Notes</th>
+          <th>UTC Time</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in versions %}
+        <tr>
+          <td><strong>v{{ v.versionNumber }}</strong></td>
+          <td class="text-capitalize">{{ v.action }}</td>
+          <td class="text-capitalize">{{ v.actorRole }}</td>
+          <td>{{ v.offeredQuantity }} {{ v.unitCode }}</td>
+          <td>INR {{ v.priceInr }}</td>
+          <td>INR {{ v.totalInr }}</td>
+          <td>{{ v.notes|default:"—" }}</td>
+          <td class="text-ks-muted">{{ v.createdAt }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

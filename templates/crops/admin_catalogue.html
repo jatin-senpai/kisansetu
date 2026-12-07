@@ -1,0 +1,152 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'accounts:admin_dashboard' %}">
+  <i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Admin Overview
+</a>
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'crops:admin_catalogue' %}">
+  <i class="bi bi-flower1 me-2" aria-hidden="true"></i>Crop Catalogue
+</a>
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 mb-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <h1 class="h3 mb-1">Admin Crop Catalogue Management</h1>
+      <p class="small text-ks-muted mb-0">Manage crops, varieties, units, and quality grades in Firebase RTDB.</p>
+    </div>
+    <form method="post" action="{% url 'crops:admin_seed_catalogue' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-ks-accent btn-sm px-3">
+        <i class="bi bi-database-add me-1" aria-hidden="true"></i>
+        <span>Seed Starter Demo Catalogue</span>
+      </button>
+    </form>
+  </div>
+</div>
+
+{% if firebase_error %}
+<div class="alert alert-warning small mb-4">{{ firebase_error }}</div>
+{% endif %}
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="ks-card p-4 h-100">
+      <h2 class="h5 mb-3">Add / Update Crop</h2>
+      <form method="post" action="{% url 'crops:admin_catalogue' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_crop">
+        <div class="row g-2 small">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Crop Code</label>
+            <input type="text" name="cropCode" class="form-control" placeholder="e.g., WHEAT" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Crop Name (English)</label>
+            <input type="text" name="cropName" class="form-control" placeholder="e.g., Wheat" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Hindi Name</label>
+            <input type="text" name="localNameHi" class="form-control" placeholder="गेहूँ (Gehun)">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Punjabi Name</label>
+            <input type="text" name="localNamePa" class="form-control" placeholder="ਕਣਕ (Kanak)">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Category</label>
+            <select name="category" class="form-select">
+              {% for cat in categories %}
+              <option value="{{ cat }}">{{ cat|title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Default Unit</label>
+            <select name="defaultUnitId" class="form-select" required>
+              {% for u in units %}
+              <option value="{{ u.unitId }}">{{ u.unitName }} ({{ u.unitCode }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12 mt-2">
+            <button type="submit" class="btn btn-ks-primary btn-sm">Save Crop</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="ks-card p-4 h-100">
+      <h2 class="h5 mb-3">Add Crop Variety</h2>
+      <form method="post" action="{% url 'crops:admin_catalogue' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_variety">
+        <div class="row g-2 small">
+          <div class="col-12">
+            <label class="form-label fw-semibold">Parent Crop</label>
+            <select name="cropId" class="form-select" required>
+              {% for c in crops %}
+              <option value="{{ c.cropId }}">{{ c.cropName }} ({{ c.cropCode }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Variety Code</label>
+            <input type="text" name="varietyCode" class="form-control" placeholder="e.g., HD-3086" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Season</label>
+            <select name="typicalSeason" class="form-select">
+              {% for s in seasons %}
+              <option value="{{ s }}">{{ s|title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Variety Name</label>
+            <input type="text" name="varietyName" class="form-control" placeholder="e.g., HD-3086 (Pusa Gautami)" required>
+          </div>
+          <div class="col-12 mt-2">
+            <button type="submit" class="btn btn-ks-primary btn-sm">Save Variety</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="ks-card p-4">
+  <h2 class="h5 mb-3">Current Catalogue ({{ crops|length }} Crops · {{ varieties|length }} Varieties · {{ units|length }} Units · {{ grades|length }} Grades)</h2>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Crop ID</th>
+          <th>Crop Name</th>
+          <th>Hindi / Punjabi</th>
+          <th>Category</th>
+          <th>Default Unit</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in crops %}
+        <tr>
+          <td><code>{{ c.cropId }}</code></td>
+          <td><strong>{{ c.cropName }}</strong></td>
+          <td>{{ c.localNameHi|default:"—" }} / {{ c.localNamePa|default:"—" }}</td>
+          <td class="text-capitalize">{{ c.category }}</td>
+          <td>{{ c.defaultUnitCode }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="text-center text-ks-muted py-3">No crops in RTDB yet. Click "Seed Starter Demo Catalogue" above.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

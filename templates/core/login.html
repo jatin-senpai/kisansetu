@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="ks-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-5">
+        <div class="ks-card p-4 p-md-5">
+          <div class="text-center mb-4">
+            <h1 class="h3 mb-1">Sign In to KisanSetu</h1>
+            <p class="small text-ks-muted mb-0">Access your Farmer, Buyer, FPO Operator, Transporter, or Admin workspace.</p>
+          </div>
+
+          {% if not firebase_configured %}
+          <div class="alert alert-warning small" role="status">
+            <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+            Firebase credentials are not configured in <code>.env</code> yet. See <code>README.md</code> to connect a Firebase project.
+          </div>
+          {% endif %}
+
+          <form method="post" action="{% url 'accounts:login' %}">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label for="id_email" class="form-label fw-semibold">Email Address</label>
+              <input
+                type="email"
+                class="form-control"
+                id="id_email"
+                name="email"
+                value="{{ form_data.email|default:'' }}"
+                placeholder="e.g., gurpreet.gill@example.in"
+                required
+              >
+            </div>
+            <div class="mb-3">
+              <label for="id_password" class="form-label fw-semibold">Password</label>
+              <input
+                type="password"
+                class="form-control"
+                id="id_password"
+                name="password"
+                placeholder="Enter your password"
+                required
+              >
+            </div>
+            <div class="d-grid mb-3">
+              <button type="submit" class="btn btn-ks-primary">
+                <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+                <span>Sign In</span>
+              </button>
+            </div>
+          </form>
+
+          <p class="small text-center text-ks-muted mb-0">
+            New to KisanSetu? <a href="{% url 'accounts:register' %}" class="fw-semibold text-ks-green">Create an account</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+{% if is_fpo %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'organisations:fpo_dashboard' %}">
+  <i class="bi bi-house-door me-2" aria-hidden="true"></i>Organisation Overview
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'listings:fpo_listings' %}">
+  <i class="bi bi-card-list me-2" aria-hidden="true"></i>FPO Listings
+</a>
+{% else %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'profiles:farmer_dashboard' %}">
+  <i class="bi bi-house-door me-2" aria-hidden="true"></i>Dashboard Overview
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'listings:farmer_listings' %}">
+  <i class="bi bi-card-list me-2" aria-hidden="true"></i>My Listings
+</a>
+{% endif %}
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 p-md-5">
+  <h1 class="h4 mb-1">
+    {% if mode == 'edit' %}Edit Produce Listing{% else %}Create Produce Listing{% endif %}
+  </h1>
+  <p class="small text-ks-muted mb-4">
+    {% if is_fpo %}
+      Creating or editing a listing on behalf of an authorised FPO member farmer.
+    {% else %}
+      Enter crop, variety, grade, quantity, and asking rate in INR (stored as integer paise in RTDB).
+    {% endif %}
+  </p>
+
+  {% if mode == 'edit' %}
+  <form method="post" action="{% url post_url_name listing.listingId %}">
+  {% else %}
+  <form method="post" action="{% url post_url_name %}">
+  {% endif %}
+    {% csrf_token %}
+    <div class="row g-3">
+      {% if is_fpo and mode == 'create' %}
+      <div class="col-12">
+        <label for="id_farmerUid" class="form-label fw-semibold">Authorised FPO Member Farmer</label>
+        <select class="form-select" id="id_farmerUid" name="farmerUid" required>
+          <option value="">Select an authorised member farmer...</option>
+          {% for m in authorised_farmers %}
+          <option value="{{ m.uid }}">{{ m.fullName }} (@{{ m.username }} · {{ m.districtName }}, {{ m.stateCode }})</option>
+          {% endfor %}
+        </select>
+        {% if not authorised_farmers %}
+        <div class="form-text text-danger">No active member farmers found. <a href="{% url 'listings:fpo_members' %}">Authorise a member first</a>.</div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <div class="col-12">
+        <label for="id_title" class="form-label fw-semibold">Listing Headline</label>
+        <input type="text" class="form-control" id="id_title" name="title" value="{{ listing.title|default:'' }}" placeholder="e.g., Fresh HD-3086 Wheat - Fair Average Quality" required>
+      </div>
+
+      <div class="col-md-6">
+        <label for="id_cropId" class="form-label fw-semibold">Crop</label>
+        <select class="form-select" id="id_cropId" name="cropId" required>
+          <option value="">Select Crop...</option>
+          {% for c in crops %}
+          <option value="{{ c.cropId }}" {% if listing.cropId == c.cropId %}selected{% endif %}>{{ c.cropName }} ({{ c.cropCode }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label for="id_varietyId" class="form-label fw-semibold">Variety</label>
+        <select class="form-select" id="id_varietyId" name="varietyId" required>
+          <option value="">Select Variety...</option>
+          {% for v in varieties %}
+          <option value="{{ v.varietyId }}" data-crop-id="{{ v.cropId }}" {% if listing.varietyId == v.varietyId %}selected{% endif %}>
+            {{ v.varietyName }} ({{ v.typicalSeason|title }})
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label for="id_totalQuantity" class="form-label fw-semibold">Quantity</label>
+        <input type="number" min="1" class="form-control" id="id_totalQuantity" name="totalQuantity" value="{{ listing.totalQuantity|default:'' }}" required>
+      </div>
+
+      <div class="col-md-4">
+        <label for="id_unitId" class="form-label fw-semibold">Unit</label>
+        <select class="form-select" id="id_unitId" name="unitId" required>
+          {% for u in units %}
+          <option value="{{ u.unitId }}" {% if listing.unitId == u.unitId %}selected{% endif %}>{{ u.unitName }} ({{ u.unitCode }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label for="id_gradeId" class="form-label fw-semibold">Quality Grade</label>
+        <select class="form-select" id="id_gradeId" name="gradeId" required>
+          {% for g in grades %}
+          <option value="{{ g.gradeId }}" {% if listing.gradeId == g.gradeId %}selected{% endif %}>{{ g.gradeName }} ({{ g.gradeCode }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label for="id_askingPriceInr" class="form-label fw-semibold">Asking Price per Unit (INR)</label>
+        <input type="text" class="form-control" id="id_askingPriceInr" name="askingPriceInr" value="{{ listing.askingPriceInrInput|default:'' }}" placeholder="e.g., 2450 or 2450.50" required>
+        <div class="form-text">Converted cleanly to integer paise on the server.</div>
+      </div>
+
+      <div class="col-md-6">
+        <label for="id_minAcceptablePriceInr" class="form-label fw-semibold">Private Min Acceptable Price (INR, optional)</label>
+        <input type="text" class="form-control" id="id_minAcceptablePriceInr" name="minAcceptablePriceInr" value="{{ listing.minPriceInrInput|default:'' }}" placeholder="e.g., 2350">
+      </div>
+
+      <div class="col-md-4">
+        <label for="id_stateCode" class="form-label fw-semibold">State</label>
+        <select class="form-select" id="id_stateCode" name="stateCode">
+          <option value="PB" {% if listing.stateCode == "PB" or not listing %}selected{% endif %}>Punjab</option>
+          <option value="HR" {% if listing.stateCode == "HR" %}selected{% endif %}>Haryana</option>
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label for="id_districtName" class="form-label fw-semibold">District</label>
+        <input type="text" class="form-control" id="id_districtName" name="districtName" list="ks-listing-districts" value="{{ listing.districtName|default:current_user.district_name }}" required>
+        <datalist id="ks-listing-districts">
+          {% for d in punjab_districts %}<option value="{{ d }}">{% endfor %}
+          {% for d in haryana_districts %}<option value="{{ d }}">{% endfor %}
+        </datalist>
+      </div>
+
+      <div class="col-md-4">
+        <label for="id_harvestDate" class="form-label fw-semibold">Harvest / Availability Date</label>
+        <input type="date" class="form-control" id="id_harvestDate" name="harvestDate" value="{{ listing.harvestDate|default:'' }}" required>
+      </div>
+
+      <div class="col-md-8">
+        <label for="id_pickupLocationSummary" class="form-label fw-semibold">Village / Block Pickup Summary</label>
+        <input type="text" class="form-control" id="id_pickupLocationSummary" name="pickupLocationSummary" value="{{ listing.pickupLocationSummary|default:'' }}" placeholder="e.g., Jagraon Block, Ludhiana District, Punjab" required>
+      </div>
+
+      {% if not is_fpo %}
+      <div class="col-md-4">
+        <label for="id_farmId" class="form-label fw-semibold">Source Farm (Optional)</label>
+        <select class="form-select" id="id_farmId" name="farmId">
+          <option value="">None / Not linked</option>
+          {% for frm in farms %}
+          <option value="{{ frm.farmId }}" {% if listing.farmId == frm.farmId %}selected{% endif %}>{{ frm.farmName }} ({{ frm.villageName }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endif %}
+
+      {% if mode == 'create' %}
+      <div class="col-md-4">
+        <label for="id_listingStatus" class="form-label fw-semibold">Initial Status</label>
+        <select class="form-select" id="id_listingStatus" name="listingStatus">
+          <option value="active" selected>Active (Publish Now)</option>
+          <option value="draft">Draft (Save Privately)</option>
+        </select>
+      </div>
+      {% endif %}
+
+      <div class="col-12">
+        <label for="id_description" class="form-label fw-semibold">Produce Description &amp; Quality Notes</label>
+        <textarea class="form-control" id="id_description" name="description" rows="3" placeholder="Moisture level, storage condition, machine-cleaned details...">{{ listing.description|default:'' }}</textarea>
+      </div>
+
+      <div class="col-12 d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-ks-primary">
+          {% if mode == 'edit' %}Save Changes{% else %}Create Listing{% endif %}
+        </button>
+        {% if mode == 'edit' %}
+        <a href="{% url cancel_url_name listing.listingId %}" class="btn btn-ks-outline">Cancel</a>
+        {% else %}
+        <a href="{% url cancel_url_name %}" class="btn btn-ks-outline">Cancel</a>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const cropSelect = document.getElementById("id_cropId");
+  const varietySelect = document.getElementById("id_varietyId");
+  if (!cropSelect || !varietySelect) return;
+
+  const allOptions = Array.from(varietySelect.querySelectorAll("option")).filter(opt => opt.value !== "");
+  const filterVarieties = () => {
+    const selectedCrop = cropSelect.value;
+    let currentValid = false;
+    allOptions.forEach(opt => {
+      const match = !selectedCrop || opt.dataset.cropId === selectedCrop;
+      opt.hidden = !match;
+      opt.disabled = !match;
+      if (match && opt.selected) currentValid = true;
+    });
+    if (!currentValid) varietySelect.value = "";
+  };
+  cropSelect.addEventListener("change", filterVarieties);
+  filterVarieties();
+});
+</script>
+{% endblock %}

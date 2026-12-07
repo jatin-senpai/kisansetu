@@ -1,0 +1,73 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+{% if role_mode == "fpo_operator" %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'listings:fpo_listing_detail' listing.listingId %}">Back to Listing</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'offers:fpo_offers' %}">All FPO Offers</a>
+{% else %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'listings:farmer_listing_detail' listing.listingId %}">Back to Listing</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'offers:farmer_offers' %}">Incoming Offers</a>
+{% endif %}
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 mb-4">
+  <h1 class="h3 mb-1">Compare Offers Side by Side</h1>
+  <p class="small text-ks-muted mb-0">
+    Listing: <strong>{{ listing.title }}</strong> · Available: <strong>{{ listing.availableQuantity }} {{ listing.unitCode }}</strong> · Asking Rate: <strong class="text-ks-green">INR {{ listing.askingPriceInr }} / {{ listing.unitCode }}</strong>
+  </p>
+</div>
+
+<div class="ks-card overflow-hidden">
+  {% if offers %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Buyer</th>
+          <th>Offered Rate</th>
+          <th>Vs. Asking</th>
+          <th>Quantity</th>
+          <th>Total Value</th>
+          <th>Pickup &amp; Date</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in offers %}
+        <tr {% if item.isBestOpenPrice %}class="table-success"{% endif %}>
+          <td>
+            <strong>{{ item.buyerPublicProfile.displayName }}</strong>
+            {% if item.isBestOpenPrice %}
+            <span class="badge bg-success ms-1">Highest Open Bid</span>
+            {% endif %}
+            <div class="text-ks-muted">{{ item.buyerPublicProfile.districtName }}, {{ item.buyerPublicProfile.stateName }}</div>
+          </td>
+          <td class="fw-bold text-ks-green">INR {{ item.offeredPriceInr }} / {{ item.unitCode }}</td>
+          <td>{{ item.priceDeltaSign }}INR {{ item.priceDeltaInr }}</td>
+          <td>{{ item.offeredQuantity }} {{ item.unitCode }}</td>
+          <td>INR {{ item.totalAmountInr }}</td>
+          <td>
+            {{ item.deliveryPreferenceLabel }}
+            <div class="text-ks-muted">Pickup: {{ item.proposedPickupDate }}</div>
+          </td>
+          <td><span class="badge text-bg-{{ item.statusColor }}">{{ item.statusLabel }} (v{{ item.currentVersion }})</span></td>
+          <td class="text-end">
+            <a href="{% if role_mode == 'fpo_operator' %}{% url 'offers:fpo_offer_detail' item.offerId %}{% else %}{% url 'offers:farmer_offer_detail' item.offerId %}{% endif %}" class="btn btn-ks-outline btn-sm">
+              Negotiate / Review
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="p-5 text-center">
+    <h2 class="h5 mb-2">No Offers Submitted Yet</h2>
+    <p class="small text-ks-muted mb-0">When buyers submit offers on this listing, you can compare them side by side here.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

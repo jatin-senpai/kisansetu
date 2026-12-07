@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="ks-section">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+      <div>
+        <span class="ks-pill-region mb-2">Punjab &amp; Haryana Reference Catalogue</span>
+        <h1 class="mb-1">Crop Catalogue</h1>
+        <p class="text-ks-muted mb-0">
+          Browse supported crops (English, Hindi &amp; Punjabi), varieties, trading units, and quality grades stored in Firebase RTDB.
+        </p>
+      </div>
+      {% if current_user and current_user.role == 'admin' %}
+      <a href="{% url 'crops:admin_catalogue' %}" class="btn btn-ks-primary">
+        <i class="bi bi-sliders" aria-hidden="true"></i>
+        <span>Manage Catalogue</span>
+      </a>
+      {% endif %}
+    </div>
+
+    {% if firebase_error %}
+    <div class="alert alert-warning small mb-4" role="status">
+      <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+      <strong>Firebase RTDB Unavailable:</strong> {{ firebase_error }}
+    </div>
+    {% endif %}
+
+    <form method="get" action="{% url 'crops:catalogue_list' %}" class="ks-card p-3 p-md-4 mb-4">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-5">
+          <label for="id_search" class="form-label small fw-semibold">Search Crop (English, Hindi or Punjabi)</label>
+          <input type="text" class="form-control" id="id_search" name="search" value="{{ search }}" placeholder="e.g., Wheat, Gehun, Kanak, Basmati">
+        </div>
+        <div class="col-md-4">
+          <label for="id_category" class="form-label small fw-semibold">Category</label>
+          <select class="form-select" id="id_category" name="category">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+            <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat|title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3 d-grid">
+          <button type="submit" class="btn btn-ks-primary">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <span>Search Catalogue</span>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <div class="row g-4 mb-5">
+      {% for crop in crops %}
+      <div class="col-md-6 col-lg-4">
+        <article class="ks-card p-4 h-100 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="ks-badge-verified text-capitalize">{{ crop.category }}</span>
+            <span class="small text-ks-muted">{{ crop.cropCode }}</span>
+          </div>
+          <h2 class="h5 mb-2">{{ crop.cropName }}</h2>
+          <div class="small text-ks-muted mb-3">
+            {% if crop.localNameHi %}<span class="d-block">Hindi: {{ crop.localNameHi }}</span>{% endif %}
+            {% if crop.localNamePa %}<span class="d-block">Punjabi: {{ crop.localNamePa }}</span>{% endif %}
+          </div>
+          <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center small">
+            <span class="text-ks-muted">Default Unit: <strong>{{ crop.defaultUnitCode }}</strong></span>
+            <a href="{% url 'crops:crop_detail' crop.cropId %}" class="fw-semibold text-ks-green text-decoration-none">
+              View Varieties <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
+        </article>
+      </div>
+      {% empty %}
+      <div class="col-12">
+        <div class="ks-card p-5 text-center">
+          <h2 class="h5 mb-2">No Crops Found in Catalogue</h2>
+          <p class="small text-ks-muted mb-3">
+            {% if search or selected_category %}
+              Try clearing your search or category filter.
+            {% else %}
+              An administrator can seed the starter demo catalogue from the Admin Catalogue panel or <code>manage.py seed_demo_catalogue</code>.
+            {% endif %}
+          </p>
+          {% if search or selected_category %}
+          <a href="{% url 'crops:catalogue_list' %}" class="btn btn-ks-outline btn-sm">Clear Filters</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if units or grades %}
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="ks-card p-4 h-100">
+          <h3 class="h5 mb-3">Supported Measurement Units</h3>
+          <ul class="list-unstyled small d-grid gap-2 mb-0">
+            {% for u in units %}
+            <li class="d-flex justify-content-between border-bottom pb-2">
+              <span><strong>{{ u.unitName }}</strong> (<code>{{ u.unitCode }}</code>)</span>
+              <span class="text-ks-muted">= {{ u.conversionToKg }} {{ u.baseUnitCode }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="ks-card p-4 h-100">
+          <h3 class="h5 mb-3">Standard Quality Grades</h3>
+          <div class="d-grid gap-2 small">
+            {% for g in grades %}
+            <div class="border-bottom pb-2">
+              <div class="d-flex justify-content-between">
+                <strong>{{ g.gradeName }} (<code>{{ g.gradeCode }}</code>)</strong>
+                {% if g.maxMoisturePercent is not None %}
+                <span class="text-ks-muted">Max Moisture: {{ g.maxMoisturePercent }}%</span>
+                {% endif %}
+              </div>
+              <span class="text-ks-muted">{{ g.description }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

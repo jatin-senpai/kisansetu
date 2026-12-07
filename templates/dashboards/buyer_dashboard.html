@@ -1,0 +1,82 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'profiles:buyer_dashboard' %}">
+  <i class="bi bi-house-door me-2" aria-hidden="true"></i>Dashboard Overview
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'profiles:buyer_profile' %}">
+  <i class="bi bi-building me-2" aria-hidden="true"></i>Buyer Profile
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'listings:buyer_browse' %}">
+  <i class="bi bi-search me-2" aria-hidden="true"></i>Browse Crops
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'offers:buyer_offers' %}">
+  <i class="bi bi-send-check me-2" aria-hidden="true"></i>My Submitted Offers
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'orders:buyer_orders' %}">
+  <i class="bi bi-bag-check me-2" aria-hidden="true"></i>Orders
+</a>
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 mb-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <h1 class="h3 mb-1">Welcome, {{ current_user.full_name }}</h1>
+      <p class="small text-ks-muted mb-0">
+        Role: <strong>{{ current_user.role_label }}</strong> · Account ID: <code>{{ current_user.uid }}</code>
+      </p>
+    </div>
+    <div>
+      {% if profile_complete %}
+      <span class="ks-badge-verified"><i class="bi bi-check-circle me-1" aria-hidden="true"></i>Profile Complete</span>
+      {% else %}
+      <span class="ks-badge-demo"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>Profile Incomplete</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="ks-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 mb-0">Buyer Business Details</h2>
+    <a href="{% url 'profiles:buyer_profile' %}" class="btn btn-ks-primary btn-sm">
+      <i class="bi bi-pencil-square" aria-hidden="true"></i>
+      <span>{% if profile_complete %}Edit Profile{% else %}Complete Profile{% endif %}</span>
+    </a>
+  </div>
+
+  <div class="row g-3 small">
+    <div class="col-md-6">
+      <span class="d-block text-ks-muted">Business Name</span>
+      <strong>{{ bundle.buyerProfile.businessName|default:"Not provided yet" }}</strong>
+    </div>
+    <div class="col-md-6">
+      <span class="d-block text-ks-muted">Buyer Type</span>
+      <strong class="text-capitalize">{{ bundle.buyerProfile.buyerType|default:"—" }}</strong>
+    </div>
+    <div class="col-md-6">
+      <span class="d-block text-ks-muted">Registered Location</span>
+      <strong>
+        {% if bundle.buyerProfile.registeredDistrictName %}
+          {{ bundle.buyerProfile.registeredDistrictName }}, {{ bundle.buyerProfile.registeredStateCode }}
+        {% else %}
+          {{ current_user.district_name }}, {{ current_user.state_name }}
+        {% endif %}
+      </strong>
+    </div>
+    <div class="col-md-6">
+      <span class="d-block text-ks-muted">Mandi License</span>
+      <strong>{{ bundle.buyerProfile.mandiLicenseNumber|default:"Not provided" }}</strong>
+    </div>
+    <div class="col-md-6">
+      <span class="d-block text-ks-muted">Masked GSTIN</span>
+      <strong>{{ bundle.buyerProfile.gstinMasked|default:"Not provided" }}</strong>
+    </div>
+    <div class="col-md-6">
+      <span class="d-block text-ks-muted">Verification Status</span>
+      <strong class="text-capitalize">{{ bundle.buyerProfile.verificationStatus|default:current_user.verification_status }}</strong>
+    </div>
+  </div>
+</div>
+{% endblock %}

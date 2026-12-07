@@ -1,0 +1,73 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'profiles:farmer_dashboard' %}">
+  <i class="bi bi-house-door me-2" aria-hidden="true"></i>Dashboard Overview
+</a>
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'profiles:farmer_profile' %}">
+  <i class="bi bi-person-lines-fill me-2" aria-hidden="true"></i>My Farm Profile
+</a>
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 p-md-5">
+  <h1 class="h4 mb-1">My Farm Profile</h1>
+  <p class="small text-ks-muted mb-4">Manage your personal and farm details stored in Firebase RTDB.</p>
+
+  <form method="post" action="{% url 'profiles:farmer_profile' %}">
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label for="id_fullName" class="form-label fw-semibold">Full Name</label>
+        <input type="text" class="form-control" id="id_fullName" name="fullName" value="{{ bundle.user.fullName|default:current_user.full_name }}" required>
+      </div>
+      <div class="col-md-6">
+        <label for="id_phoneNumber" class="form-label fw-semibold">Phone Number (+91)</label>
+        <input type="tel" class="form-control" id="id_phoneNumber" name="phoneNumber" value="{{ bundle.user.phoneNumber|default:current_user.phone_number }}" required>
+      </div>
+      <div class="col-md-4">
+        <label for="id_stateCode" class="form-label fw-semibold">State</label>
+        <select class="form-select" id="id_stateCode" name="stateCode">
+          <option value="PB" {% if bundle.user.stateCode == "PB" %}selected{% endif %}>Punjab</option>
+          <option value="HR" {% if bundle.user.stateCode == "HR" %}selected{% endif %}>Haryana</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label for="id_districtName" class="form-label fw-semibold">District</label>
+        <input type="text" class="form-control" id="id_districtName" name="districtName" list="ks-farmer-districts" value="{{ bundle.user.districtName|default:current_user.district_name }}" required>
+        <datalist id="ks-farmer-districts">
+          {% for dist in punjab_districts %}<option value="{{ dist }}">{% endfor %}
+          {% for dist in haryana_districts %}<option value="{{ dist }}">{% endfor %}
+        </datalist>
+      </div>
+      <div class="col-md-4">
+        <label for="id_preferredLanguage" class="form-label fw-semibold">Language</label>
+        <select class="form-select" id="id_preferredLanguage" name="preferredLanguage">
+          <option value="en" {% if bundle.user.preferredLanguage == "en" %}selected{% endif %}>English</option>
+          <option value="pa" {% if bundle.user.preferredLanguage == "pa" %}selected{% endif %}>Punjabi</option>
+          <option value="hi" {% if bundle.user.preferredLanguage == "hi" %}selected{% endif %}>Hindi</option>
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label for="id_totalFarmsCount" class="form-label fw-semibold">Number of Farms</label>
+        <input type="number" min="0" class="form-control" id="id_totalFarmsCount" name="totalFarmsCount" value="{{ bundle.farmerProfile.totalFarmsCount|default:1 }}" required>
+      </div>
+      <div class="col-md-6">
+        <label for="id_totalCultivatedAcres" class="form-label fw-semibold">Total Cultivated Area (Acres)</label>
+        <input type="number" min="0" class="form-control" id="id_totalCultivatedAcres" name="totalCultivatedAcres" value="{{ bundle.farmerProfile.totalCultivatedAcres|default:0 }}" required>
+      </div>
+      <div class="col-12">
+        <label for="id_payoutAccountMasked" class="form-label fw-semibold">Payout Reference (Masked UPI / Account)</label>
+        <input type="text" class="form-control" id="id_payoutAccountMasked" name="payoutAccountMasked" value="{{ bundle.farmerProfile.payoutAccountMasked|default:'' }}" placeholder="e.g., gurpreet@oksbi (stored masked automatically)">
+        <div class="form-text">Raw bank account numbers are masked automatically before storage.</div>
+      </div>
+
+      <div class="col-12 d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-ks-primary">Save Farmer Profile</button>
+        <a href="{% url 'profiles:farmer_dashboard' %}" class="btn btn-ks-outline">Cancel</a>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

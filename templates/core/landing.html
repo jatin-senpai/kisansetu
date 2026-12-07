@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="ks-hero">
+  <div class="container">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-lg-6">
+        <span class="ks-pill-region mb-3">
+          <i class="bi bi-geo-alt-fill text-ks-green" aria-hidden="true"></i>
+          Punjab &amp; Haryana Agricultural Marketplace
+        </span>
+
+        <h1 class="ks-hero-title mb-3">Your Harvest Deserves a Better Market.</h1>
+
+        <p class="lead text-ks-muted mb-4">
+          KisanSetu helps farmers and FPOs connect directly with verified buyers, compare structured offers side by side, and check source-attributed mandi prices before agreeing to sell.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          <a href="{% url 'accounts:register' %}?role=farmer" class="btn btn-ks-primary btn-lg">
+            <span>Start Selling</span>
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </a>
+          <a href="{% url 'core:browse_crops' %}" class="btn btn-ks-outline btn-lg">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <span>Explore Crops</span>
+          </a>
+        </div>
+
+        <div class="d-flex flex-wrap gap-4 small text-ks-muted pt-1">
+          <span class="d-inline-flex align-items-center gap-2">
+            <i class="bi bi-shield-check text-ks-green fs-5" aria-hidden="true"></i>
+            Privacy-first farmer details
+          </span>
+          <span class="d-inline-flex align-items-center gap-2">
+            <i class="bi bi-graph-up-arrow text-ks-green fs-5" aria-hidden="true"></i>
+            Source-dated mandi rates
+          </span>
+          <span class="d-inline-flex align-items-center gap-2">
+            <i class="bi bi-file-earmark-lock text-ks-green fs-5" aria-hidden="true"></i>
+            Immutable accepted terms
+          </span>
+        </div>
+      </div>
+
+      <div class="col-lg-6 text-center">
+        <div class="ks-card p-2 p-md-3">
+          <img
+            src="{% static 'images/hero-harvest.svg' %}"
+            alt="KisanSetu agricultural marketplace connecting farmers across Punjab and Haryana"
+            class="img-fluid rounded-3 w-100"
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="ks-section ks-surface-warm">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width: 660px;">
+      <span class="text-uppercase small fw-bold text-ks-green">Simple 4-Step Trade Flow</span>
+      <h2 class="mt-2 mb-2">How KisanSetu Works</h2>
+      <p class="text-ks-muted mb-0">
+        Designed so farmers, FPO operators, and buyers can negotiate clearly without hidden terms.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="ks-card p-4 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="ks-step-num">1</span>
+            <i class="bi bi-clipboard2-plus fs-4 text-ks-green" aria-hidden="true"></i>
+          </div>
+          <h3 class="h5">List your crop</h3>
+          <p class="text-ks-muted small mb-0">
+            Enter crop, variety, available quantity in quintals or kg, quality grade, harvest date, and district.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="ks-card p-4 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="ks-step-num">2</span>
+            <i class="bi bi-envelope-paper fs-4 text-ks-green" aria-hidden="true"></i>
+          </div>
+          <h3 class="h5">Receive offers</h3>
+          <p class="text-ks-muted small mb-0">
+            Verified millers, wholesalers, and processors submit structured offers with price, pickup mode, and validity.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="ks-card p-4 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="ks-step-num">3</span>
+            <i class="bi bi-columns-gap fs-4 text-ks-green" aria-hidden="true"></i>
+          </div>
+          <h3 class="h5">Compare</h3>
+          <p class="text-ks-muted small mb-0">
+            Review multiple buyer bids alongside nearby Punjab &amp; Haryana mandi modal prices, or send a counteroffer.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3">
+        <div class="ks-card p-4 h-100">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="ks-step-num">4</span>
+            <i class="bi bi-truck fs-4 text-ks-green" aria-hidden="true"></i>
+          </div>
+          <h3 class="h5">Connect and sell</h3>
+          <p class="text-ks-muted small mb-0">
+            Accept the offer that suits you. Agreed terms lock into an order with transport tracking and payment status updates.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Crop Listings Preview -->
+<section class="ks-section">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="ks-badge-demo">Demo Preview Data</span>
+          <span class="small text-ks-muted">Sample records for Milestone 1 layout</span>
+        </div>
+        <h2 class="mb-1">Featured Produce Listings</h2>
+        <p class="text-ks-muted mb-0">Explore active grain, paddy, and oilseed lots across Punjab and Haryana.</p>
+      </div>
+      <a href="{% url 'core:browse_crops' %}" class="btn btn-ks-outline">
+        <span>View All Listings</span>
+        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    <div class="row g-4">
+      {% for item in featured_listings %}
+      <div class="col-md-6 col-lg-4">
+        <article class="ks-card p-4 h-100 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <span class="ks-badge-verified">{{ item.gradeCode }}</span>
+            <span class="small text-ks-muted">{{ item.stateName }}</span>
+          </div>
+
+          <h3 class="h5 mb-1">{{ item.cropName }} · {{ item.varietyName }}</h3>
+          <p class="small text-ks-muted mb-3">
+            <i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ item.districtName }}, {{ item.stateName }}
+          </p>
+
+          <div class="row g-2 py-2 px-2 rounded-3 mb-3" style="background-color: var(--ks-cream);">
+            <div class="col-6">
+              <span class="d-block small text-ks-muted">Available Qty</span>
+              <strong class="text-ks-ink">{{ item.availableQuantity }} {{ item.unitCode }}</strong>
+            </div>
+            <div class="col-6">
+              <span class="d-block small text-ks-muted">Asking Price</span>
+              <strong class="text-ks-green">INR {{ item.askingPriceInr }} / {{ item.unitCode }}</strong>
+            </div>
+          </div>
+
+          <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center small">
+            <span class="text-ks-muted">{{ item.sellerLabel }}</span>
+            <a href="{% url 'core:browse_crops' %}" class="fw-semibold text-ks-green text-decoration-none">
+              Inspect <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </a>
+          </div>
+        </article>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Mandi Price Preview -->
+<section class="ks-section ks-surface-warm">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="ks-badge-demo">Illustrative Sample Only</span>
+          <span class="small text-ks-muted">Not live market rates; live/admin-verified feed connects in Milestone 7</span>
+        </div>
+        <h2 class="mb-1">Mandi Price Reference Preview</h2>
+        <p class="text-ks-muted mb-0">Every mandi rate carries its market name, unit, observation date, and official or admin-verified source.</p>
+      </div>
+      <a href="{% url 'core:mandi_prices' %}" class="btn btn-ks-primary">
+        <i class="bi bi-bar-chart-line" aria-hidden="true"></i>
+        <span>Open Mandi Prices</span>
+      </a>
+    </div>
+
+    <div class="ks-card overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th scope="col">State &amp; District</th>
+              <th scope="col">Mandi Market</th>
+              <th scope="col">Commodity &amp; Variety</th>
+              <th scope="col">Min – Max (INR)</th>
+              <th scope="col">Modal Price</th>
+              <th scope="col">Observed Date &amp; Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for price in mandi_prices %}
+            <tr>
+              <td>
+                <strong>{{ price.districtName }}</strong><br>
+                <small class="text-ks-muted">{{ price.stateName }}</small>
+              </td>
+              <td>{{ price.marketName }}</td>
+              <td>
+                <strong>{{ price.cropName }}</strong><br>
+                <small class="text-ks-muted">{{ price.varietyName }}</small>
+              </td>
+              <td>INR {{ price.minPriceInr }} – {{ price.maxPriceInr }} / {{ price.unitCode }}</td>
+              <td class="fw-bold text-ks-green">INR {{ price.modalPriceInr }} / {{ price.unitCode }}</td>
+              <td>
+                <span class="d-block">{{ price.observedDate }}</span>
+                <small class="text-ks-muted">{{ price.sourceName }}</small>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Benefits for Farmers, Buyers & FPOs -->
+<section class="ks-section">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width: 680px;">
+      <h2 class="mb-2">Built for Every Participant in the Grain Supply Chain</h2>
+      <p class="text-ks-muted mb-0">Clear workflows tailored to each role, backed by server-side verification.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="ks-card p-4 h-100">
+          <div class="ks-icon-box mb-3">
+            <i class="bi bi-sun" aria-hidden="true"></i>
+          </div>
+          <h3 class="h5">For Farmers</h3>
+          <p class="text-ks-muted small mb-3">
+            Publish harvest availability on your own terms and compare competing buyer bids before deciding.
+          </p>
+          <ul class="list-unstyled small d-grid gap-2 mb-0 text-ks-muted">
+            <li><i class="bi bi-check2-circle text-ks-green me-2" aria-hidden="true"></i>Phone and payout details stay private until needed</li>
+            <li><i class="bi bi-check2-circle text-ks-green me-2" aria-hidden="true"></i>Side-by-side offer comparison &amp; counteroffers</li>
+            <li><i class="bi bi-check2-circle text-ks-green me-2" aria-hidden="true"></i>Check nearby mandi modal rates before pricing</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="ks-card p-4 h-100">
+          <div class="ks-icon-box mb-3">
+            <i class="bi bi-building" aria-hidden="true"></i>
+          </div>
+          <h3 class="h5">For Buyers &amp; Millers</h3>
+          <p class="text-ks-muted small mb-3">
+            Source directly across Punjab and Haryana districts with clear crop variety, grade, and quantity metadata.
+          </p>
+          <ul class="list-unstyled small d-grid gap-2 mb-0 text-ks-muted">
+            <li><i class="bi bi-check2-circle text-ks-green me-2" aria-hidden="true"></i>Filter lots by crop, district, quantity, and asking rate</li>
+            <li><i class="bi bi-check2-circle text-ks-green me-2" aria-hidden="true"></i>Structured offer history with version tracking</li>
+            <li><i class="bi bi-check2-circle text-ks-green me-2" aria-hidden="true"></i>Immutable order snapshots lock agreed terms</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="ks-card p-4 h-100">
+          <div class="ks-icon-box mb-3">
+            <i class="bi bi-people" aria-hidden="true"></i>
+          </div>
+          <h3 class="h5">For FPOs &amp; Transporters</h3>
+          <p class="text-ks-muted small mb-3">
+            Coordinate collective farmer lots cleanly while keeping pickup logistics transparent for assigned drivers.
+          </p>
+          <ul class="list-unstyled small d-grid gap-2 mb-0 text-ks-muted">
+            <li><i class="bi bi-check2-circle text-ks-green me-2" aria-hidden="true"></i>FPO operators manage only authorised member listings</li>
+            <li><i class="bi bi-check2-circle text-ks-green me-2" aria-hidden="true"></i>Transporters access only their assigned job routes</li>
+            <li><i class="bi bi-check2-circle text-ks-green me-2" aria-hidden="true"></i>Step-by-step pickup &amp; delivery status milestones</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Trust & Transparency Section -->
+<section class="ks-section ks-surface-warm">
+  <div class="container">
+    <div class="ks-card p-4 p-lg-5">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+          <span class="text-uppercase small fw-bold text-ks-green">Trust &amp; Transparency</span>
+          <h2 class="mt-2 mb-3">Honest Marketplace Rules Without Exaggerated Promises</h2>
+          <p class="text-ks-muted mb-3">
+            KisanSetu is a market-linkage and price-discovery tool. We do not promise guaranteed sales or fixed income gains—instead, we give farmers and buyers verifiable information and clear trade records.
+          </p>
+          <div class="row g-3 small">
+            <div class="col-sm-6">
+              <div class="d-flex gap-2">
+                <i class="bi bi-lock-fill text-ks-green mt-1" aria-hidden="true"></i>
+                <div>
+                  <strong class="d-block">Atomic Quantity Protection</strong>
+                  <span class="text-ks-muted">Server-side transactions prevent overselling when two offers compete.</span>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="d-flex gap-2">
+                <i class="bi bi-journal-check text-ks-green mt-1" aria-hidden="true"></i>
+                <div>
+                  <strong class="d-block">Attribution on Every Price</strong>
+                  <span class="text-ks-muted">Mandi entries always display observation date, unit, and source.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="p-4 rounded-3 border" style="background-color: var(--ks-cream);">
+            <h3 class="h5 mb-2">Ready to join KisanSetu?</h3>
+            <p class="small text-ks-muted mb-3">
+              Select your role (Farmer, Buyer, FPO Operator, or Transporter) to get started.
+            </p>
+            <div class="d-grid gap-2">
+              <a href="{% url 'accounts:register' %}" class="btn btn-ks-primary">Create Free Account</a>
+              <a href="{% url 'core:how_it_works' %}" class="btn btn-ks-outline">Read Role Guides</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

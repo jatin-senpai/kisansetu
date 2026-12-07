@@ -1,0 +1,77 @@
+{% load static %}
+<header class="sticky-top ks-navbar">
+  <nav class="navbar navbar-expand-lg py-2" aria-label="Primary Navigation">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'core:landing' %}">
+        <img src="{% static 'images/kisansetu-logo.svg' %}" alt="KisanSetu Logo" width="38" height="38">
+        <div>
+          <span class="d-block fw-bold text-ks-green lh-1 fs-5">{{ brand_name }}</span>
+          <small class="text-ks-muted d-none d-sm-block" style="font-size: 0.72rem;">{{ geo_scope }}</small>
+        </div>
+      </a>
+
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#ksMainNavbar" aria-controls="ksMainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="ksMainNavbar">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+          <li class="nav-item">
+            <a class="nav-link {% if current_url_name == 'landing' %}active{% endif %}" href="{% url 'core:landing' %}">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if current_url_name == 'catalogue_list' or current_url_name == 'crop_detail' %}active{% endif %}" href="{% url 'crops:catalogue_list' %}">Crop Catalogue</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if current_url_name == 'browse_crops' %}active{% endif %}" href="{% url 'core:browse_crops' %}">Browse Listings</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if current_url_name == 'mandi_prices' %}active{% endif %}" href="{% url 'core:mandi_prices' %}">Mandi Prices</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if current_url_name == 'how_it_works' %}active{% endif %}" href="{% url 'core:how_it_works' %}">How It Works</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if current_url_name == 'about' %}active{% endif %}" href="{% url 'core:about' %}">About</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if current_url_name == 'contact' %}active{% endif %}" href="{% url 'core:contact' %}">Contact &amp; Help</a>
+          </li>
+        </ul>
+
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-2 pt-2 pt-lg-0">
+          {% if current_user %}
+          <span class="small text-ks-muted me-lg-1">
+            <strong class="text-ks-green">{{ current_user.display_name }}</strong>
+            <span class="badge bg-success-subtle text-success-emphasis ms-1">{{ current_user.role_label }}</span>
+          </span>
+          <a href="{% url 'notifications:inbox' %}" class="btn btn-ks-outline btn-sm px-2" title="Notifications">
+            <i class="bi bi-bell" aria-hidden="true"></i>
+            <span class="d-lg-none ms-1">Notifications</span>
+          </a>
+          <a href="{% url 'accounts:dashboard_redirect' %}" class="btn btn-ks-primary btn-sm px-3">
+            <i class="bi bi-speedometer2" aria-hidden="true"></i>
+            <span>Dashboard</span>
+          </a>
+          <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-ks-outline btn-sm px-3 w-100">
+              <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+              <span>Logout</span>
+            </button>
+          </form>
+          {% else %}
+          <a href="{% url 'accounts:login' %}" class="btn btn-ks-outline btn-sm px-3">
+            <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+            <span>Sign In</span>
+          </a>
+          <a href="{% url 'accounts:register' %}" class="btn btn-ks-primary btn-sm px-3">
+            <i class="bi bi-person-plus" aria-hidden="true"></i>
+            <span>Register</span>
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>

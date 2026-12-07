@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="ks-section">
+  <div class="container">
+    <div class="mb-4">
+      <span class="ks-badge-demo mb-2 d-inline-block">Illustrative Sample Only — Live / Admin-Verified Feed Connects in Milestone 7</span>
+      <h1 class="mb-1">Mandi Price Discovery</h1>
+      <p class="text-ks-muted mb-0">
+        Reference mandi prices across Punjab and Haryana always show commodity, variety, unit, observation date, and verified source.
+      </p>
+    </div>
+
+    <div class="alert alert-warning border-warning-subtle small mb-4" role="note">
+      <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
+      <strong>Transparency Notice:</strong> The figures below are fictional illustrative samples from our database documentation. Live prices require authorised AGMARKNET API access or verified admin entry (Milestone 7).
+    </div>
+
+    <div class="ks-card overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th scope="col">State &amp; District</th>
+              <th scope="col">Mandi Market</th>
+              <th scope="col">Commodity &amp; Variety</th>
+              <th scope="col">Min Price</th>
+              <th scope="col">Max Price</th>
+              <th scope="col">Modal Price</th>
+              <th scope="col">Observed Date &amp; Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for price in mandi_prices %}
+            <tr>
+              <td><strong>{{ price.districtName }}</strong><br><small class="text-ks-muted">{{ price.stateName }}</small></td>
+              <td>{{ price.marketName }}</td>
+              <td><strong>{{ price.cropName }}</strong><br><small class="text-ks-muted">{{ price.varietyName }}</small></td>
+              <td>INR {{ price.minPriceInr }} / {{ price.unitCode }}</td>
+              <td>INR {{ price.maxPriceInr }} / {{ price.unitCode }}</td>
+              <td class="fw-bold text-ks-green">INR {{ price.modalPriceInr }} / {{ price.unitCode }}</td>
+              <td>
+                <span class="d-block">{{ price.observedDate }}</span>
+                <small class="text-ks-muted">{{ price.sourceName }} · Imported {{ price.importedAt }}</small>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

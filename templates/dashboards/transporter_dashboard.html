@@ -1,0 +1,65 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'profiles:transporter_dashboard' %}">
+  <i class="bi bi-house-door me-2" aria-hidden="true"></i>Dashboard Overview
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'profiles:transporter_profile' %}">
+  <i class="bi bi-person-vcard me-2" aria-hidden="true"></i>Transporter Profile
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'logistics:transporter_jobs' %}">
+  <i class="bi bi-truck me-2" aria-hidden="true"></i>Assigned Jobs
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'notifications:inbox' %}">
+  <i class="bi bi-bell me-2" aria-hidden="true"></i>Notifications
+</a>
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 mb-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <h1 class="h3 mb-1">Welcome, {{ current_user.full_name }}</h1>
+      <p class="small text-ks-muted mb-0">
+        Role: <strong>{{ current_user.role_label }}</strong> · Account ID: <code>{{ current_user.uid }}</code>
+      </p>
+    </div>
+    <div>
+      {% if profile_complete %}
+      <span class="ks-badge-verified"><i class="bi bi-check-circle me-1" aria-hidden="true"></i>Profile Complete</span>
+      {% else %}
+      <span class="ks-badge-demo"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>License Verification Needed</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="ks-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 mb-0">Transporter Identity &amp; Verification</h2>
+    <a href="{% url 'profiles:transporter_profile' %}" class="btn btn-ks-primary btn-sm">
+      <i class="bi bi-pencil-square" aria-hidden="true"></i>
+      <span>{% if profile_complete %}Edit Profile{% else %}Complete Profile{% endif %}</span>
+    </a>
+  </div>
+
+  <div class="row g-3 small">
+    <div class="col-md-6">
+      <span class="d-block text-ks-muted">Email</span>
+      <strong>{{ current_user.email }}</strong>
+    </div>
+    <div class="col-md-6">
+      <span class="d-block text-ks-muted">Phone Number</span>
+      <strong>{{ bundle.user.phoneNumber|default:current_user.phone_number }}</strong>
+    </div>
+    <div class="col-md-6">
+      <span class="d-block text-ks-muted">Base District</span>
+      <strong>{{ current_user.district_name }}, {{ current_user.state_name }}</strong>
+    </div>
+    <div class="col-md-6">
+      <span class="d-block text-ks-muted">Masked DL / RC Reference</span>
+      <strong>{{ bundle.licenseVerification.documentRefMasked|default:"Not submitted yet" }}</strong>
+    </div>
+  </div>
+</div>
+{% endblock %}

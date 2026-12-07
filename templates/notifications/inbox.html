@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="ks-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <h1 class="h3 mb-1"><i class="bi bi-bell me-2 text-ks-green" aria-hidden="true"></i>Notifications Inbox</h1>
+        <p class="small text-ks-muted mb-0">
+          Unread: <strong>{{ unreadCount }}</strong> · Total: <strong>{{ totalCount }}</strong>
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'notifications:inbox' %}" class="btn btn-sm {% if filter_mode != 'unread' %}btn-ks-primary{% else %}btn-ks-outline{% endif %}">
+          All ({{ totalCount }})
+        </a>
+        <a href="{% url 'notifications:inbox' %}?filter=unread" class="btn btn-sm {% if filter_mode == 'unread' %}btn-ks-primary{% else %}btn-ks-outline{% endif %}">
+          Unread ({{ unreadCount }})
+        </a>
+        {% if unreadCount > 0 %}
+        <form method="post" action="{% url 'notifications:mark_all_read' %}" class="d-inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-check2-all me-1" aria-hidden="true"></i>Mark All Read
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if firebase_error %}
+  <div class="alert alert-warning" role="alert">{{ firebase_error }}</div>
+  {% endif %}
+
+  {% if notifications %}
+  <div class="d-grid gap-3">
+    {% for n in notifications %}
+    <div class="ks-card p-3 {% if not n.isRead %}border-start border-4 border-success{% endif %}">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <i class="bi {{ n.iconClass }}" aria-hidden="true"></i>
+            <strong>{{ n.title }}</strong>
+            {% if not n.isRead %}
+            <span class="badge bg-success-subtle text-success-emphasis">Unread</span>
+            {% else %}
+            <span class="badge text-bg-light border">Read</span>
+            {% endif %}
+          </div>
+          <p class="small mb-1">{{ n.body }}</p>
+          <div class="small text-ks-muted">
+            <span>{{ n.typeLabel }}</span> · <span>{{ n.createdAt }}</span>
+            {% if n.entityId %} · <code>{{ n.entityId }}</code>{% endif %}
+          </div>
+        </div>
+        <div class="d-flex gap-2 flex-shrink-0">
+          {% if n.targetUrl %}
+          <form method="post" action="{% url 'notifications:mark_read' n.notificationId %}">
+            {% csrf_token %}
+            <input type="hidden" name="follow" value="1">
+            <button type="submit" class="btn btn-ks-primary btn-sm">Open</button>
+          </form>
+          {% endif %}
+          {% if not n.isRead %}
+          <form method="post" action="{% url 'notifications:mark_read' n.notificationId %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-ks-outline btn-sm">Mark Read</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="ks-card p-5 text-center">
+    <i class="bi bi-bell-slash fs-1 text-ks-muted d-block mb-2" aria-hidden="true"></i>
+    <h2 class="h5">No Notifications</h2>
+    <p class="small text-ks-muted mb-0">
+      {% if filter_mode == 'unread' %}
+      You are all caught up — there are no unread notifications.
+      {% else %}
+      New offers, order updates, payment declarations, and transport dispatches will appear here.
+      {% endif %}
+    </p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

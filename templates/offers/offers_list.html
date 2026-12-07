@@ -1,0 +1,79 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+{% if role_mode == "buyer" %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'profiles:buyer_dashboard' %}">Dashboard Overview</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'listings:buyer_browse' %}">Browse Crops</a>
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'offers:buyer_offers' %}">My Submitted Offers</a>
+{% elif role_mode == "fpo_operator" %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'organisations:fpo_dashboard' %}">Organisation Overview</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'listings:fpo_listings' %}">Farmer Listings</a>
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'offers:fpo_offers' %}">Offers</a>
+{% else %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'profiles:farmer_dashboard' %}">Dashboard Overview</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'listings:farmer_listings' %}">My Listings</a>
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'offers:farmer_offers' %}">Incoming Offers</a>
+{% endif %}
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 mb-4">
+  <h1 class="h3 mb-1">
+    {% if role_mode == "buyer" %}My Submitted Offers &amp; Counteroffers{% elif role_mode == "fpo_operator" %}FPO Member Offers{% else %}Incoming Buyer Offers{% endif %}
+  </h1>
+  <p class="small text-ks-muted mb-0">Track offer status, revision versions, and pickup terms.</p>
+</div>
+
+{% if firebase_error %}
+<div class="alert alert-warning small mb-4">{{ firebase_error }}</div>
+{% endif %}
+
+<div class="ks-card overflow-hidden">
+  {% if offers %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Listing &amp; Crop</th>
+          <th>Quantity</th>
+          <th>Offered Rate</th>
+          <th>Total Value</th>
+          <th>Version</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in offers %}
+        <tr>
+          <td>
+            <strong>{{ item.listingTitle }}</strong>
+            <div class="text-ks-muted">{{ item.cropName }} · Pickup: {{ item.proposedPickupDate }}</div>
+          </td>
+          <td>{{ item.offeredQuantity }} {{ item.unitCode }}</td>
+          <td class="fw-semibold text-ks-green">INR {{ item.offeredPriceInr }} / {{ item.unitCode }}</td>
+          <td>INR {{ item.totalAmountInr }}</td>
+          <td>v{{ item.currentVersion }}</td>
+          <td><span class="badge text-bg-{{ item.statusColor }}">{{ item.statusLabel }}</span></td>
+          <td class="text-end">
+            {% if role_mode == "buyer" %}
+            <a href="{% url 'offers:buyer_offer_detail' item.offerId %}" class="btn btn-ks-outline btn-sm">View / Counter</a>
+            {% elif role_mode == "fpo_operator" %}
+            <a href="{% url 'offers:fpo_offer_detail' item.offerId %}" class="btn btn-ks-outline btn-sm">View / Counter</a>
+            {% else %}
+            <a href="{% url 'offers:farmer_offer_detail' item.offerId %}" class="btn btn-ks-outline btn-sm">View / Counter</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="p-5 text-center">
+    <h2 class="h5 mb-2">No Offers Yet</h2>
+    <p class="small text-ks-muted mb-0">Offers and counteroffers will appear here once buyers bid on active listings.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

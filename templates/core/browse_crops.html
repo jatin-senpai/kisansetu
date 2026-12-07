@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="ks-section">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+      <div>
+        {% if using_demo %}
+        <span class="ks-badge-demo mb-2 d-inline-block">Demo Preview Data — Configure Firebase in .env for Live Listings</span>
+        {% else %}
+        <span class="ks-badge-verified mb-2 d-inline-block">Live Active Marketplace Listings</span>
+        {% endif %}
+        <h1 class="mb-1">Browse Available Produce Listings</h1>
+        <p class="text-ks-muted mb-0">Filter produce lots across Punjab and Haryana districts.</p>
+      </div>
+      {% if current_user and current_user.role == "buyer" %}
+      <a href="{% url 'listings:buyer_browse' %}" class="btn btn-ks-primary">Open Advanced Buyer Filters</a>
+      {% else %}
+      <a href="{% url 'accounts:register' %}?role=buyer" class="btn btn-ks-primary">Register as Buyer to Submit Offers</a>
+      {% endif %}
+    </div>
+
+    <form method="get" action="{% url 'core:browse_crops' %}" class="ks-card p-3 p-md-4 mb-4">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label for="id_crop" class="form-label small fw-semibold">Search Crop</label>
+          <input type="text" class="form-control" id="id_crop" name="crop" value="{{ selected_crop }}" placeholder="e.g., Wheat, Basmati, Mustard">
+        </div>
+        <div class="col-md-3">
+          <label for="id_state" class="form-label small fw-semibold">State</label>
+          <select class="form-select" id="id_state" name="state">
+            <option value="">All States (Punjab &amp; Haryana)</option>
+            <option value="Punjab" {% if selected_state == "Punjab" %}selected{% endif %}>Punjab</option>
+            <option value="Haryana" {% if selected_state == "Haryana" %}selected{% endif %}>Haryana</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label for="id_district" class="form-label small fw-semibold">District</label>
+          <input type="text" class="form-control" id="id_district" name="district" value="{{ selected_district }}" placeholder="e.g., Ludhiana">
+        </div>
+        <div class="col-md-2 d-grid">
+          <button type="submit" class="btn btn-ks-primary">
+            <i class="bi bi-funnel" aria-hidden="true"></i>
+            <span>Filter</span>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <div class="row g-4">
+      {% for item in listings %}
+      <div class="col-md-6 col-lg-4">
+        <article class="ks-card p-4 h-100 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="ks-badge-verified">{{ item.gradeCode }}</span>
+            {% if item.isDemo %}<span class="ks-badge-demo">Demo</span>{% endif %}
+          </div>
+          <h2 class="h5 mb-1">{{ item.cropName }} · {{ item.varietyName }}</h2>
+          <p class="small text-ks-muted mb-3">
+            <i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ item.districtName }}, {{ item.stateName }}
+          </p>
+          <div class="row g-2 p-2 rounded-3 mb-3" style="background-color: var(--ks-cream);">
+            <div class="col-6">
+              <span class="d-block small text-ks-muted">Quantity</span>
+              <strong>{{ item.availableQuantity }} {{ item.unitCode }}</strong>
+            </div>
+            <div class="col-6">
+              <span class="d-block small text-ks-muted">Asking Price</span>
+              <strong class="text-ks-green">INR {{ item.askingPriceInr }} / {{ item.unitCode }}</strong>
+            </div>
+          </div>
+          <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center small">
+            <span class="text-ks-muted">
+              {% if item.sellerPublicProfile %}{{ item.sellerPublicProfile.displayName }}{% else %}{{ item.sellerLabel }}{% endif %}
+            </span>
+            <span class="text-ks-muted">Harvest: {{ item.harvestDate }}</span>
+          </div>
+        </article>
+      </div>
+      {% empty %}
+      <div class="col-12">
+        <div class="ks-card p-4 text-center">
+          <p class="text-ks-muted mb-2">No produce listings matched your filter.</p>
+          <a href="{% url 'core:browse_crops' %}" class="btn btn-ks-outline btn-sm">Reset Filters</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

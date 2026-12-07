@@ -1,0 +1,122 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'profiles:transporter_dashboard' %}">
+  <i class="bi bi-house-door me-2" aria-hidden="true"></i>Dashboard Overview
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'profiles:transporter_profile' %}">
+  <i class="bi bi-person-vcard me-2" aria-hidden="true"></i>Transporter Profile
+</a>
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'logistics:transporter_jobs' %}">
+  <i class="bi bi-truck me-2" aria-hidden="true"></i>Assigned Jobs
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'notifications:inbox' %}">
+  <i class="bi bi-bell me-2" aria-hidden="true"></i>Notifications
+</a>
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <a href="{% url 'logistics:transporter_jobs' %}" class="small text-decoration-none text-ks-green">
+        <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to Assigned Jobs
+      </a>
+      <h1 class="h3 mt-1 mb-1">Transport Job <code>{{ job.jobId }}</code></h1>
+      <p class="small text-ks-muted mb-0">
+        Order: <code>{{ job.orderId }}</code> · Crop: <strong>{{ order.acceptedOfferSnapshot.cropName|default:"Produce Lot" }}</strong>
+        ({{ order.quantity }} {{ order.unitCode }})
+      </p>
+    </div>
+    <span class="badge text-bg-{{ job.statusColor }} fs-6">{{ job.statusLabel }}</span>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="ks-card p-4 h-100">
+      <h2 class="h5 mb-3">Route &amp; Dispatch Details</h2>
+      <div class="row g-3 small">
+        <div class="col-md-6">
+          <span class="d-block text-ks-muted">Pickup Point</span>
+          <strong>{{ job.pickupDistrict }}, {{ job.pickupStateCode }}</strong>
+          <div class="text-ks-muted">{{ order.pickupLocationSummary }}</div>
+        </div>
+        <div class="col-md-6">
+          <span class="d-block text-ks-muted">Drop Destination</span>
+          <strong>{{ job.dropDistrict }}, {{ job.dropStateCode }}</strong>
+          <div class="text-ks-muted">{{ order.deliveryDestinationSummary }}</div>
+        </div>
+        <div class="col-md-6">
+          <span class="d-block text-ks-muted">Vehicle</span>
+          <strong>{{ job.vehicleType }} · {{ job.vehicleNumber }}</strong>
+        </div>
+        <div class="col-md-6">
+          <span class="d-block text-ks-muted">Freight Fee</span>
+          <strong>INR {{ job.freightFeeInr }}</strong>
+        </div>
+        <div class="col-md-4">
+          <span class="d-block text-ks-muted">Scheduled Pickup</span>
+          <strong>{{ job.scheduledPickupAt }}</strong>
+        </div>
+        <div class="col-md-4">
+          <span class="d-block text-ks-muted">Actual Pickup</span>
+          <strong>{{ job.actualPickupAt|default:"Pending" }}</strong>
+        </div>
+        <div class="col-md-4">
+          <span class="d-block text-ks-muted">Actual Delivery</span>
+          <strong>{{ job.actualDeliveryAt|default:"Pending" }}</strong>
+        </div>
+        <div class="col-md-6">
+          <span class="d-block text-ks-muted">Farmer / Seller</span>
+          <strong>{{ farmerPublicProfile.displayName|default:job.farmerUid }}</strong>
+        </div>
+        <div class="col-md-6">
+          <span class="d-block text-ks-muted">Buyer / Receiver</span>
+          <strong>{{ buyerPublicProfile.displayName|default:job.buyerUid }}</strong>
+        </div>
+        {% if job.proofOfDeliveryRef %}
+        <div class="col-12">
+          <span class="d-block text-ks-muted">Proof of Delivery Reference</span>
+          <strong class="text-success"><code>{{ job.proofOfDeliveryRef }}</code></strong>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="ks-card p-4 h-100">
+      <h2 class="h5 mb-3">Update Delivery Status</h2>
+      {% if next_statuses %}
+      <form method="post" action="{% url 'logistics:transporter_update_status' job.jobId %}">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Next Milestone</label>
+          <select name="targetStatus" class="form-select form-select-sm" required>
+            {% for ns in next_statuses %}
+            <option value="{{ ns.code }}">{{ ns.label }} ({{ ns.code }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Proof of Delivery Ref (Required on Delivery)</label>
+          <input type="text" name="proofOfDeliveryRef" class="form-control form-control-sm" placeholder="e.g., POD-LDH-KNL-20261206">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Dispatch Notes (Optional)</label>
+          <textarea name="notes" rows="2" class="form-control form-control-sm" placeholder="Gate weighbridge slip / transit remarks"></textarea>
+        </div>
+        <button type="submit" class="btn btn-ks-primary w-100">
+          <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Save Status Update
+        </button>
+      </form>
+      {% else %}
+      <div class="alert alert-light border small mb-0">
+        This transport job is in terminal state (<strong>{{ job.statusLabel }}</strong>). No further transitions are allowed.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

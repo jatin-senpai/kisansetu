@@ -1,0 +1,71 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'organisations:fpo_dashboard' %}">
+  <i class="bi bi-house-door me-2" aria-hidden="true"></i>Organisation Overview
+</a>
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'organisations:fpo_profile' %}">
+  <i class="bi bi-buildings me-2" aria-hidden="true"></i>FPO Profile
+</a>
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 p-md-5">
+  <h1 class="h4 mb-1">FPO Organisation Profile</h1>
+  <p class="small text-ks-muted mb-4">Manage your Farmer Producer Organisation record in Firebase RTDB.</p>
+
+  <form method="post" action="{% url 'organisations:fpo_profile' %}">
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-8">
+        <label for="id_orgName" class="form-label fw-semibold">Organisation Name</label>
+        <input type="text" class="form-control" id="id_orgName" name="orgName" value="{{ bundle.organisation.orgName|default:'' }}" required>
+      </div>
+      <div class="col-md-4">
+        <label for="id_orgType" class="form-label fw-semibold">Organisation Type</label>
+        <select class="form-select" id="id_orgType" name="orgType">
+          {% for otype in org_types %}
+          <option value="{{ otype }}" {% if bundle.organisation.orgType == otype %}selected{% endif %}>{{ otype|upper }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label for="id_registrationNumber" class="form-label fw-semibold">Registration Number</label>
+        <input type="text" class="form-control" id="id_registrationNumber" name="registrationNumber" value="{{ bundle.organisation.registrationNumber|default:'' }}" placeholder="e.g., FPO-PB-LDH-2022-0194" required>
+      </div>
+      <div class="col-md-6">
+        <label for="id_contactPhoneMasked" class="form-label fw-semibold">Office Contact Phone (+91)</label>
+        <input type="text" class="form-control" id="id_contactPhoneMasked" name="contactPhoneMasked" value="{{ bundle.organisation.contactPhoneMasked|default:current_user.phone_number }}" required>
+        <div class="form-text">Stored in masked format (e.g., +9198140****2).</div>
+      </div>
+
+      <div class="col-md-4">
+        <label for="id_stateCode" class="form-label fw-semibold">State</label>
+        <select class="form-select" id="id_stateCode" name="stateCode">
+          <option value="PB" {% if bundle.organisation.stateCode == "PB" or current_user.state_code == "PB" %}selected{% endif %}>Punjab</option>
+          <option value="HR" {% if bundle.organisation.stateCode == "HR" or current_user.state_code == "HR" %}selected{% endif %}>Haryana</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label for="id_districtName" class="form-label fw-semibold">District</label>
+        <input type="text" class="form-control" id="id_districtName" name="districtName" value="{{ bundle.organisation.districtName|default:current_user.district_name }}" required>
+      </div>
+      <div class="col-md-4">
+        <label for="id_blockName" class="form-label fw-semibold">Block / Tehsil</label>
+        <input type="text" class="form-control" id="id_blockName" name="blockName" value="{{ bundle.organisation.blockName|default:'' }}" placeholder="e.g., Jagraon">
+      </div>
+
+      <div class="col-md-6">
+        <label for="id_memberCount" class="form-label fw-semibold">Registered Member Farmers</label>
+        <input type="number" min="0" class="form-control" id="id_memberCount" name="memberCount" value="{{ bundle.organisation.memberCount|default:1 }}" required>
+      </div>
+
+      <div class="col-12 d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-ks-primary">Save FPO Profile</button>
+        <a href="{% url 'organisations:fpo_dashboard' %}" class="btn btn-ks-outline">Cancel</a>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+  <div class="container">
+    <div class="row g-4">
+      <!-- Role Sidebar -->
+      <aside class="col-lg-3">
+        <div class="ks-card p-3 p-md-4 mb-3">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="ks-icon-box">
+              <i class="bi bi-person-badge" aria-hidden="true"></i>
+            </div>
+            <div>
+              <strong class="d-block">{{ current_user.display_name }}</strong>
+              <span class="badge bg-success-subtle text-success-emphasis">{{ current_user.role_label }}</span>
+            </div>
+          </div>
+          <p class="small text-ks-muted mb-3">
+            <i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ current_user.district_name }}, {{ current_user.state_name }}
+          </p>
+
+          <nav class="nav flex-column gap-1" aria-label="Workspace Navigation">
+            {% block sidebar_nav %}{% endblock %}
+          </nav>
+
+          <hr class="my-3">
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-ks-outline btn-sm w-100">
+              <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+              <span>Sign Out</span>
+            </button>
+          </form>
+        </div>
+      </aside>
+
+      <!-- Workspace Main Content -->
+      <div class="col-lg-9">
+        {% block dashboard_main %}{% endblock %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

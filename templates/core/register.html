@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="ks-section">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-10 col-lg-7">
+        <div class="ks-card p-4 p-md-5">
+          <div class="mb-4">
+            <h1 class="h3 mb-1">Create Your KisanSetu Account</h1>
+            <p class="small text-ks-muted mb-0">Register with Firebase Authentication across Punjab and Haryana.</p>
+          </div>
+
+          {% if not firebase_configured %}
+          <div class="alert alert-warning small" role="status">
+            <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+            Firebase credentials are not configured in <code>.env</code> yet. Registration requires a configured Firebase project.
+          </div>
+          {% endif %}
+
+          <form method="post" action="{% url 'accounts:register' %}">
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="ks-role-select" class="form-label fw-semibold">Account Role</label>
+                <select class="form-select" id="ks-role-select" name="role">
+                  <option value="farmer" {% if form_data.role == "farmer" or selected_role == "farmer" %}selected{% endif %}>Farmer</option>
+                  <option value="buyer" {% if form_data.role == "buyer" or selected_role == "buyer" %}selected{% endif %}>Buyer / Miller / Wholesaler</option>
+                  <option value="fpo_operator" {% if form_data.role == "fpo_operator" or selected_role == "fpo_operator" %}selected{% endif %}>FPO Operator</option>
+                  <option value="transporter" {% if form_data.role == "transporter" or selected_role == "transporter" %}selected{% endif %}>Transporter</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="id_state" class="form-label fw-semibold">State</label>
+                <select class="form-select" id="id_state" name="stateCode">
+                  <option value="PB" {% if form_data.stateCode == "PB" %}selected{% endif %}>Punjab</option>
+                  <option value="HR" {% if form_data.stateCode == "HR" %}selected{% endif %}>Haryana</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <div id="ks-role-hint" class="small p-2 px-3 rounded-3 text-ks-green" style="background-color: var(--ks-green-soft);"></div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="id_full_name" class="form-label fw-semibold">Full Name</label>
+                <input type="text" class="form-control" id="id_full_name" name="fullName" value="{{ form_data.fullName|default:'' }}" placeholder="e.g., Gurpreet Singh Gill" required>
+              </div>
+              <div class="col-md-6">
+                <label for="id_username" class="form-label fw-semibold">Username</label>
+                <input type="text" class="form-control" id="id_username" name="username" value="{{ form_data.username|default:'' }}" placeholder="e.g., gurpreet_singh_ldh" pattern="[a-z0-9_]{4,32}" required>
+                <div class="form-text">4–32 chars: lowercase letters, numbers, underscores.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label for="id_district" class="form-label fw-semibold">District</label>
+                <input type="text" class="form-control" id="id_district" name="districtName" list="ks-district-options" value="{{ form_data.districtName|default:'' }}" placeholder="e.g., Ludhiana or Karnal" required>
+                <datalist id="ks-district-options">
+                  {% for dist in punjab_districts %}
+                  <option value="{{ dist }}">Punjab</option>
+                  {% endfor %}
+                  {% for dist in haryana_districts %}
+                  <option value="{{ dist }}">Haryana</option>
+                  {% endfor %}
+                </datalist>
+              </div>
+              <div class="col-md-6">
+                <label for="id_phone" class="form-label fw-semibold">Phone Number (+91)</label>
+                <input type="tel" class="form-control" id="id_phone" name="phoneNumber" value="{{ form_data.phoneNumber|default:'' }}" placeholder="+919876500001" required>
+              </div>
+
+              <div class="col-md-6">
+                <label for="id_email" class="form-label fw-semibold">Email Address</label>
+                <input type="email" class="form-control" id="id_email" name="email" value="{{ form_data.email|default:'' }}" placeholder="name@example.in" required>
+              </div>
+              <div class="col-md-6">
+                <label for="id_language" class="form-label fw-semibold">Preferred Language</label>
+                <select class="form-select" id="id_language" name="preferredLanguage">
+                  <option value="en" {% if form_data.preferredLanguage == "en" %}selected{% endif %}>English</option>
+                  <option value="pa" {% if form_data.preferredLanguage == "pa" %}selected{% endif %}>Punjabi</option>
+                  <option value="hi" {% if form_data.preferredLanguage == "hi" %}selected{% endif %}>Hindi</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <label for="id_password" class="form-label fw-semibold">Password</label>
+                <input type="password" class="form-control" id="id_password" name="password" minlength="8" placeholder="Minimum 8 characters" required>
+              </div>
+
+              <div class="col-12 d-grid mt-3">
+                <button type="submit" class="btn btn-ks-primary">
+                  <i class="bi bi-person-check" aria-hidden="true"></i>
+                  <span>Register Account</span>
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <p class="small text-center text-ks-muted mt-3 mb-0">
+            Already registered? <a href="{% url 'accounts:login' %}" class="fw-semibold text-ks-green">Sign in here</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

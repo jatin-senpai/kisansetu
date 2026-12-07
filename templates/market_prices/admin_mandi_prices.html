@@ -1,0 +1,181 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'accounts:admin_dashboard' %}">Admin Overview</a>
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'market_prices:admin_mandi_prices' %}">Mandi Price Management</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'crops:admin_catalogue' %}">Crop Catalogue</a>
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 mb-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <h1 class="h3 mb-1">Admin Mandi Price Management</h1>
+      <p class="small text-ks-muted mb-0">Manage Punjab &amp; Haryana mandis, authorised AGMARKNET sync, and verified manual fallback entries.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <form method="post" action="{% url 'market_prices:admin_seed_mandis' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-ks-accent btn-sm">Seed Starter Mandis &amp; Sources</button>
+      </form>
+      <form method="post" action="{% url 'market_prices:admin_sync_agmarknet' %}">
+        {% csrf_token %}
+        <input type="hidden" name="stateCode" value="PB">
+        <button type="submit" class="btn btn-ks-outline btn-sm">Sync AGMARKNET (PB)</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% if firebase_error %}
+<div class="alert alert-warning small mb-4">{{ firebase_error }}</div>
+{% endif %}
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="ks-card p-4 h-100">
+      <h2 class="h5 mb-3">Record Verified Mandi Price (INR → Paise)</h2>
+      <form method="post" action="{% url 'market_prices:admin_mandi_prices' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_price">
+        <div class="row g-2 small">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Mandi Market</label>
+            <select name="mandiId" class="form-select" required>
+              {% for m in mandis %}
+              <option value="{{ m.mandiId }}">{{ m.marketName }} ({{ m.districtName }}, {{ m.stateCode }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Price Source</label>
+            <select name="priceSourceId" class="form-select" required>
+              {% for s in sources %}
+              <option value="{{ s.priceSourceId }}" {% if s.sourceCode == "ADMIN_MANUAL" %}selected{% endif %}>{{ s.sourceName }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Crop</label>
+            <select name="cropId" class="form-select" required>
+              {% for c in crops %}
+              <option value="{{ c.cropId }}">{{ c.cropName }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Variety (Optional)</label>
+            <select name="varietyId" class="form-select">
+              <option value="">General / FAQ</option>
+              {% for v in varieties %}
+              <option value="{{ v.varietyId }}">{{ v.varietyName }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Unit</label>
+            <select name="unitId" class="form-select" required>
+              {% for u in units %}
+              <option value="{{ u.unitId }}">{{ u.unitCode }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Min Price (INR)</label>
+            <input type="text" name="minPriceInr" class="form-control" placeholder="2380" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Max Price (INR)</label>
+            <input type="text" name="maxPriceInr" class="form-control" placeholder="2480" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Modal Price (INR)</label>
+            <input type="text" name="modalPriceInr" class="form-control" placeholder="2435" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Observed Date</label>
+            <input type="date" name="observedDate" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Notes</label>
+            <input type="text" name="notes" class="form-control" placeholder="Official mandi bulletin ref">
+          </div>
+          <div class="col-12 mt-2">
+            <button type="submit" class="btn btn-ks-primary btn-sm">Save Mandi Price</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="ks-card p-4 h-100">
+      <h2 class="h5 mb-3">Add Regulated Mandi</h2>
+      <form method="post" action="{% url 'market_prices:admin_mandi_prices' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_mandi">
+        <div class="row g-2 small">
+          <div class="col-12">
+            <label class="form-label fw-semibold">Market Name</label>
+            <input type="text" name="marketName" class="form-control" placeholder="e.g., Patiala Grain Market" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">State</label>
+            <select name="stateCode" class="form-select">
+              <option value="PB">Punjab</option>
+              <option value="HR">Haryana</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">District</label>
+            <input type="text" name="districtName" class="form-control" list="ks-admin-mandi-dist" required>
+            <datalist id="ks-admin-mandi-dist">
+              {% for d in punjab_districts %}<option value="{{ d }}">{% endfor %}
+              {% for d in haryana_districts %}<option value="{{ d }}">{% endfor %}
+            </datalist>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">AGMARKNET Market Code (Optional)</label>
+            <input type="text" name="agmarknetMarketCode" class="form-control" placeholder="e.g., PB_PATIALA">
+          </div>
+          <div class="col-12 mt-2">
+            <button type="submit" class="btn btn-ks-outline btn-sm">Add Mandi</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="ks-card p-4">
+  <h2 class="h5 mb-3">Recorded Mandi Prices ({{ prices|length }})</h2>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Market</th>
+          <th>Crop</th>
+          <th>Modal (INR)</th>
+          <th>Observed Date</th>
+          <th>Source</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in prices %}
+        <tr>
+          <td>{{ p.marketName }} ({{ p.stateCode }})</td>
+          <td>{{ p.cropName }}</td>
+          <td class="fw-bold text-ks-green">INR {{ p.modalPriceInr }} / {{ p.unitCode }}</td>
+          <td>{{ p.observedDate }} <span class="badge text-bg-{{ p.freshnessColor }}">{{ p.freshnessLabel }}</span></td>
+          <td>{{ p.sourceCode }}</td>
+          <td class="text-capitalize">{{ p.verificationStatus }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-ks-muted py-3">No mandi price entries recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

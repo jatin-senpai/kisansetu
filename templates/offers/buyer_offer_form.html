@@ -1,0 +1,60 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'listings:buyer_browse' %}">
+  <i class="bi bi-search me-2" aria-hidden="true"></i>Browse Crops
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'offers:buyer_offers' %}">
+  <i class="bi bi-send-check me-2" aria-hidden="true"></i>My Submitted Offers
+</a>
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 p-md-5">
+  <h1 class="h4 mb-1">Submit Structured Offer</h1>
+  <p class="small text-ks-muted mb-4">
+    Listing: <strong>{{ listing.title }}</strong> · Available: <strong>{{ listing.availableQuantity }} {{ listing.unitCode }}</strong> · Asking: <strong>INR {{ listing.askingPriceInr }} / {{ listing.unitCode }}</strong>
+  </p>
+
+  <form method="post" action="{% url 'offers:buyer_create_offer' listing.listingId %}">
+    {% csrf_token %}
+    <input type="hidden" name="idempotencyKey" value="{{ idempotency_key }}">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label for="id_offeredQuantity" class="form-label fw-semibold">Quantity ({{ listing.unitCode }})</label>
+        <input type="number" min="1" max="{{ listing.availableQuantity }}" class="form-control" id="id_offeredQuantity" name="offeredQuantity" value="{{ listing.availableQuantity }}" required>
+        <div class="form-text">Max available: {{ listing.availableQuantity }} {{ listing.unitCode }}</div>
+      </div>
+
+      <div class="col-md-6">
+        <label for="id_offeredPriceInr" class="form-label fw-semibold">Offered Price per {{ listing.unitCode }} (INR)</label>
+        <input type="text" class="form-control" id="id_offeredPriceInr" name="offeredPriceInr" placeholder="e.g., 2420 or 2420.50" required>
+      </div>
+
+      <div class="col-md-6">
+        <label for="id_deliveryPreference" class="form-label fw-semibold">Pickup &amp; Transport Responsibility</label>
+        <select class="form-select" id="id_deliveryPreference" name="deliveryPreference">
+          {% for code, label in delivery_choices %}
+          <option value="{{ code }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label for="id_proposedPickupDate" class="form-label fw-semibold">Proposed Pickup / Delivery Date</label>
+        <input type="date" class="form-control" id="id_proposedPickupDate" name="proposedPickupDate" required>
+      </div>
+
+      <div class="col-12">
+        <label for="id_buyerNotes" class="form-label fw-semibold">Conditions / Transport Notes (Optional)</label>
+        <textarea class="form-control" id="id_buyerNotes" name="buyerNotes" rows="3" placeholder="e.g., Will arrange 10-ton truck with electronic weighbridge slip."></textarea>
+      </div>
+
+      <div class="col-12 d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-ks-primary">Submit Offer</button>
+        <a href="{% url 'listings:buyer_listing_detail' listing.listingId %}" class="btn btn-ks-outline">Cancel</a>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'accounts:admin_dashboard' %}">
+  <i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Admin Overview
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'accounts:admin_users' %}">
+  <i class="bi bi-people me-2" aria-hidden="true"></i>User Management
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'accounts:admin_verifications' %}">
+  <i class="bi bi-patch-check me-2" aria-hidden="true"></i>Verification Requests
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'accounts:admin_listings' %}">
+  <i class="bi bi-card-checklist me-2" aria-hidden="true"></i>Listing Moderation
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'crops:admin_catalogue' %}">
+  <i class="bi bi-flower1 me-2" aria-hidden="true"></i>Crop Catalogue Management
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'market_prices:admin_mandi_prices' %}">
+  <i class="bi bi-bar-chart me-2" aria-hidden="true"></i>Mandi Price Management
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'accounts:admin_orders' %}">
+  <i class="bi bi-bag-check me-2" aria-hidden="true"></i>Orders &amp; Disputes
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'audit:admin_logs' %}">
+  <i class="bi bi-journal-text me-2" aria-hidden="true"></i>Audit Logs
+</a>
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 mb-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <h1 class="h3 mb-1">Platform Administration</h1>
+      <p class="small text-ks-muted mb-0">
+        Signed in as <strong>{{ current_user.full_name }}</strong> · Role: <strong>{{ current_user.role_label }}</strong>
+      </p>
+    </div>
+    <span class="ks-badge-verified">Admin Access Enforced</span>
+  </div>
+</div>
+
+{% if stats %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="ks-card p-3">
+      <span class="small text-ks-muted d-block">Users</span>
+      <strong class="fs-4">{{ stats.usersCount }}</strong>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="ks-card p-3">
+      <span class="small text-ks-muted d-block">Pending KYC</span>
+      <strong class="fs-4 text-warning-emphasis">{{ stats.pendingVerifications }}</strong>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="ks-card p-3">
+      <span class="small text-ks-muted d-block">Active Listings</span>
+      <strong class="fs-4 text-ks-green">{{ stats.activeListings }}</strong>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="ks-card p-3">
+      <span class="small text-ks-muted d-block">Orders</span>
+      <strong class="fs-4">{{ stats.ordersCount }}</strong>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="ks-card p-3">
+      <span class="small text-ks-muted d-block">Disputes</span>
+      <strong class="fs-4 text-danger">{{ stats.disputedOrders }}</strong>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg-2">
+    <div class="ks-card p-3">
+      <span class="small text-ks-muted d-block">Mandi Prices</span>
+      <strong class="fs-4">{{ stats.marketPricesCount }}</strong>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="ks-card p-4">
+  <h2 class="h5 mb-3">Firebase Integration Status</h2>
+  <div class="row g-3 small">
+    <div class="col-md-4">
+      <span class="d-block text-ks-muted">Credentials Configured</span>
+      <strong>{{ firebase_status.configured|yesno:"Yes,No" }}</strong>
+    </div>
+    <div class="col-md-4">
+      <span class="d-block text-ks-muted">RTDB Live Connection</span>
+      <strong>{{ firebase_status.connected|yesno:"Connected,Not Connected" }}</strong>
+    </div>
+    <div class="col-md-4">
+      <span class="d-block text-ks-muted">Web API Key Configured</span>
+      <strong>{{ firebase_status.webApiKeyConfigured|yesno:"Yes,No" }}</strong>
+    </div>
+    {% if firebase_status.error %}
+    <div class="col-12">
+      <div class="alert alert-warning small mb-0">{{ firebase_status.error }}</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

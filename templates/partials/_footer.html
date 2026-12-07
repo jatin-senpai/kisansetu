@@ -1,0 +1,59 @@
+{% load static %}
+<footer class="ks-footer mt-auto">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <img src="{% static 'images/kisansetu-logo.svg' %}" alt="KisanSetu Logo" width="36" height="36">
+          <div>
+            <h5 class="text-white mb-0">{{ brand_name }}</h5>
+            <small class="text-white-50">{{ brand_tagline }}</small>
+          </div>
+        </div>
+        <p class="small text-white-50 mb-2">
+          A transparent agricultural trade and mandi price discovery MVP serving farmers, FPOs, buyers, and transporters in Punjab and Haryana.
+        </p>
+        <p class="small text-white-50 mb-0">
+          <i class="bi bi-geo-alt me-1" aria-hidden="true"></i> Focus Region: Punjab &amp; Haryana, India
+        </p>
+      </div>
+
+      <div class="col-6 col-lg-2">
+        <h6 class="text-white fw-semibold mb-3">Marketplace</h6>
+        <ul class="list-unstyled small d-grid gap-2">
+          <li><a href="{% url 'core:browse_crops' %}">Browse Crops</a></li>
+          <li><a href="{% url 'core:mandi_prices' %}">Mandi Prices</a></li>
+          <li><a href="{% url 'core:how_it_works' %}">How It Works</a></li>
+          <li><a href="{% url 'accounts:register' %}?role=farmer">Start Selling</a></li>
+        </ul>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <h6 class="text-white fw-semibold mb-3">Platform Roles</h6>
+        <ul class="list-unstyled small d-grid gap-2">
+          <li><a href="{% url 'accounts:register' %}?role=farmer">For Farmers</a></li>
+          <li><a href="{% url 'accounts:register' %}?role=buyer">For Buyers &amp; Millers</a></li>
+          <li><a href="{% url 'accounts:register' %}?role=fpo_operator">For FPO Operators</a></li>
+          <li><a href="{% url 'accounts:register' %}?role=transporter">For Transporters</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-3">
+        <h6 class="text-white fw-semibold mb-3">Trust &amp; Support</h6>
+        <ul class="list-unstyled small d-grid gap-2">
+          <li><a href="{% url 'core:about' %}">About KisanSetu</a></li>
+          <li><a href="{% url 'core:contact' %}">Contact &amp; Helpdesk</a></li>
+          <li><span class="text-white-50">Off-platform settlement (MVP)</span></li>
+          <li><span class="text-white-50">Source-attributed mandi rates</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <hr class="ks-footer-divider my-4">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2 small text-white-50">
+      <span>KisanSetu — College Capstone MVP (Farmer-to-Market Digital Platform)</span>
+      <span>Built with Django, DRF &amp; Firebase Realtime Database</span>
+    </div>
+  </div>
+</footer>

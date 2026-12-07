@@ -1,0 +1,126 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'accounts:admin_dashboard' %}">
+  <i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Admin Overview
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'accounts:admin_users' %}">
+  <i class="bi bi-people me-2" aria-hidden="true"></i>User Management
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'accounts:admin_verifications' %}">
+  <i class="bi bi-patch-check me-2" aria-hidden="true"></i>Verification Requests
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'accounts:admin_listings' %}">
+  <i class="bi bi-card-checklist me-2" aria-hidden="true"></i>Listing Moderation
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'crops:admin_catalogue' %}">
+  <i class="bi bi-flower1 me-2" aria-hidden="true"></i>Crop Catalogue Management
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'market_prices:admin_mandi_prices' %}">
+  <i class="bi bi-bar-chart me-2" aria-hidden="true"></i>Mandi Price Management
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'accounts:admin_orders' %}">
+  <i class="bi bi-bag-check me-2" aria-hidden="true"></i>Orders &amp; Disputes
+</a>
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'audit:admin_logs' %}">
+  <i class="bi bi-journal-text me-2" aria-hidden="true"></i>Audit Logs
+</a>
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+      <h1 class="h3 mb-1">Platform Audit Logs</h1>
+      <p class="small text-ks-muted mb-0">
+        Append-only security &amp; business audit trail partitioned by month (<code>/auditEvents/{{ selectedMonth }}</code>).
+      </p>
+    </div>
+    <span class="ks-badge-verified">{{ filteredCount }} of {{ totalInMonth }} Events</span>
+  </div>
+
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Month Partition</label>
+      <select name="yearMonth" class="form-select form-select-sm">
+        {% for m in availableMonths %}
+        <option value="{{ m }}" {% if filters.yearMonth == m %}selected{% endif %}>{{ m }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Actor Role</label>
+      <select name="actorRole" class="form-select form-select-sm">
+        <option value="">All roles</option>
+        {% for rc in role_choices %}
+        <option value="{{ rc }}" {% if filters.actorRole == rc %}selected{% endif %}>{{ rc }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Outcome</label>
+      <select name="outcome" class="form-select form-select-sm">
+        <option value="">All outcomes</option>
+        <option value="success" {% if filters.outcome == 'success' %}selected{% endif %}>success</option>
+        <option value="denied" {% if filters.outcome == 'denied' %}selected{% endif %}>denied</option>
+        <option value="error" {% if filters.outcome == 'error' %}selected{% endif %}>error</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Action Filter</label>
+      <input type="text" name="action" value="{{ filters.action }}" class="form-control form-control-sm" placeholder="e.g., transport.">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Search</label>
+      <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="UID / target / note">
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-ks-primary btn-sm flex-grow-1">Filter</button>
+      <a href="{% url 'audit:admin_logs' %}" class="btn btn-ks-outline btn-sm">Reset</a>
+    </div>
+  </form>
+</div>
+
+{% if firebase_error %}
+<div class="alert alert-warning" role="alert">{{ firebase_error }}</div>
+{% endif %}
+
+<div class="ks-card p-4">
+  {% if events %}
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>UTC Time</th>
+          <th>Action</th>
+          <th>Actor</th>
+          <th>Target</th>
+          <th>Outcome</th>
+          <th>Summary</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ev in events %}
+        <tr>
+          <td class="text-nowrap text-ks-muted">{{ ev.createdAt }}</td>
+          <td><code>{{ ev.action }}</code></td>
+          <td>
+            <span class="badge text-bg-light border">{{ ev.actorRole }}</span>
+            <div class="text-ks-muted"><code>{{ ev.actorUid }}</code></div>
+          </td>
+          <td>
+            <span>{{ ev.targetEntity }}</span>
+            <div class="text-ks-muted"><code>{{ ev.targetId }}</code></div>
+          </td>
+          <td><span class="badge text-bg-{{ ev.outcomeColor }}">{{ ev.outcomeLabel }}</span></td>
+          <td>{{ ev.summary }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="small text-ks-muted mb-0">No audit events match the selected filters for {{ selectedMonth }}.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+{% if role_mode == "buyer" %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'profiles:buyer_dashboard' %}">Dashboard Overview</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'listings:buyer_browse' %}">Browse Crops</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'offers:buyer_offers' %}">My Submitted Offers</a>
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'orders:buyer_orders' %}">Orders</a>
+{% elif role_mode == "fpo_operator" %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'organisations:fpo_dashboard' %}">Organisation Overview</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'listings:fpo_listings' %}">Farmer Listings</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'offers:fpo_offers' %}">Offers</a>
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'orders:fpo_orders' %}">Orders</a>
+{% else %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'profiles:farmer_dashboard' %}">Dashboard Overview</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'listings:farmer_listings' %}">My Listings</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'offers:farmer_offers' %}">Incoming Offers</a>
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'orders:farmer_orders' %}">Orders</a>
+{% endif %}
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 mb-4">
+  <h1 class="h3 mb-1">Confirmed Orders &amp; Settlements</h1>
+  <p class="small text-ks-muted mb-0">
+    Every order preserves an immutable snapshot of the accepted offer terms and tracks off-platform payment status.
+  </p>
+</div>
+
+{% if firebase_error %}
+<div class="alert alert-warning small mb-4">{{ firebase_error }}</div>
+{% endif %}
+
+<div class="ks-card overflow-hidden">
+  {% if orders %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th>Order ID &amp; Crop</th>
+          <th>Quantity</th>
+          <th>Agreed Rate</th>
+          <th>Total Value</th>
+          <th>Order Status</th>
+          <th>Payment Status</th>
+          <th class="text-end">Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in orders %}
+        <tr>
+          <td>
+            <code>{{ item.orderId }}</code>
+            <div class="fw-semibold">{{ item.acceptedOfferSnapshot.cropName }} · {{ item.acceptedOfferSnapshot.varietyName }}</div>
+          </td>
+          <td>{{ item.quantity }} {{ item.unitCode }}</td>
+          <td>INR {{ item.agreedPriceInr }} / {{ item.unitCode }}</td>
+          <td class="fw-bold text-ks-green">INR {{ item.totalAmountInr }}</td>
+          <td><span class="badge text-bg-{{ item.orderStatusColor }}">{{ item.orderStatusLabel }}</span></td>
+          <td><span class="badge text-bg-{{ item.paymentStatusColor }}">{{ item.paymentStatusLabel }}</span></td>
+          <td class="text-end">
+            {% if role_mode == "buyer" %}
+            <a href="{% url 'orders:buyer_order_detail' item.orderId %}" class="btn btn-ks-outline btn-sm">Open</a>
+            {% elif role_mode == "fpo_operator" %}
+            <a href="{% url 'orders:fpo_order_detail' item.orderId %}" class="btn btn-ks-outline btn-sm">Open</a>
+            {% else %}
+            <a href="{% url 'orders:farmer_order_detail' item.orderId %}" class="btn btn-ks-outline btn-sm">Open</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="p-5 text-center">
+    <h2 class="h5 mb-2">No Orders Created Yet</h2>
+    <p class="small text-ks-muted mb-0">Orders appear automatically when a farmer or authorised FPO accepts a buyer's offer.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

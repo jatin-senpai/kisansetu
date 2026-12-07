@@ -1,0 +1,103 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'profiles:buyer_dashboard' %}">
+  <i class="bi bi-house-door me-2" aria-hidden="true"></i>Dashboard Overview
+</a>
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'profiles:buyer_profile' %}">
+  <i class="bi bi-building me-2" aria-hidden="true"></i>Buyer Profile
+</a>
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 p-md-5">
+  <h1 class="h4 mb-1">Buyer Business Profile</h1>
+  <p class="small text-ks-muted mb-4">Manage your procurement business details stored in Firebase RTDB.</p>
+
+  <form method="post" action="{% url 'profiles:buyer_profile' %}">
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label for="id_fullName" class="form-label fw-semibold">Contact Full Name</label>
+        <input type="text" class="form-control" id="id_fullName" name="fullName" value="{{ bundle.user.fullName|default:current_user.full_name }}" required>
+      </div>
+      <div class="col-md-6">
+        <label for="id_phoneNumber" class="form-label fw-semibold">Phone Number (+91)</label>
+        <input type="tel" class="form-control" id="id_phoneNumber" name="phoneNumber" value="{{ bundle.user.phoneNumber|default:current_user.phone_number }}" required>
+      </div>
+
+      <div class="col-md-8">
+        <label for="id_businessName" class="form-label fw-semibold">Registered Business Name</label>
+        <input type="text" class="form-control" id="id_businessName" name="businessName" value="{{ bundle.buyerProfile.businessName|default:'' }}" required>
+      </div>
+      <div class="col-md-4">
+        <label for="id_buyerType" class="form-label fw-semibold">Buyer Type</label>
+        <select class="form-select" id="id_buyerType" name="buyerType">
+          {% for btype in buyer_types %}
+          <option value="{{ btype }}" {% if bundle.buyerProfile.buyerType == btype %}selected{% endif %}>{{ btype|title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label for="id_stateCode" class="form-label fw-semibold">Personal State</label>
+        <select class="form-select" id="id_stateCode" name="stateCode">
+          <option value="PB" {% if bundle.user.stateCode == "PB" %}selected{% endif %}>Punjab</option>
+          <option value="HR" {% if bundle.user.stateCode == "HR" %}selected{% endif %}>Haryana</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label for="id_districtName" class="form-label fw-semibold">Personal District</label>
+        <input type="text" class="form-control" id="id_districtName" name="districtName" value="{{ bundle.user.districtName|default:current_user.district_name }}" required>
+      </div>
+
+      <div class="col-md-6">
+        <label for="id_registeredStateCode" class="form-label fw-semibold">Business Registered State</label>
+        <select class="form-select" id="id_registeredStateCode" name="registeredStateCode">
+          <option value="PB" {% if bundle.buyerProfile.registeredStateCode == "PB" %}selected{% endif %}>Punjab</option>
+          <option value="HR" {% if bundle.buyerProfile.registeredStateCode == "HR" %}selected{% endif %}>Haryana</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label for="id_registeredDistrictName" class="form-label fw-semibold">Business Registered District</label>
+        <input type="text" class="form-control" id="id_registeredDistrictName" name="registeredDistrictName" value="{{ bundle.buyerProfile.registeredDistrictName|default:current_user.district_name }}" required>
+      </div>
+
+      <div class="col-md-6">
+        <label for="id_mandiLicenseNumber" class="form-label fw-semibold">Mandi License Number</label>
+        <input type="text" class="form-control" id="id_mandiLicenseNumber" name="mandiLicenseNumber" value="{{ bundle.buyerProfile.mandiLicenseNumber|default:'' }}" placeholder="e.g., HR-KNL-2024-8841">
+      </div>
+      <div class="col-md-6">
+        <label for="id_gstinMasked" class="form-label fw-semibold">GSTIN (Masked Automatically)</label>
+        <input type="text" class="form-control" id="id_gstinMasked" name="gstinMasked" value="{{ bundle.buyerProfile.gstinMasked|default:'' }}" placeholder="e.g., 06AABCH****1Z5">
+      </div>
+
+      <div class="col-md-6">
+        <span class="form-label d-block fw-semibold">Operating States</span>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" id="op_pb" name="operatingStates" value="PB" {% if bundle.buyerProfile.operatingStates.PB or not bundle.buyerProfile %}checked{% endif %}>
+          <label class="form-check-label" for="op_pb">Punjab</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" id="op_hr" name="operatingStates" value="HR" {% if bundle.buyerProfile.operatingStates.HR or not bundle.buyerProfile %}checked{% endif %}>
+          <label class="form-check-label" for="op_hr">Haryana</label>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <label for="id_preferredLanguage" class="form-label fw-semibold">Language</label>
+        <select class="form-select" id="id_preferredLanguage" name="preferredLanguage">
+          <option value="en" {% if bundle.user.preferredLanguage == "en" %}selected{% endif %}>English</option>
+          <option value="hi" {% if bundle.user.preferredLanguage == "hi" %}selected{% endif %}>Hindi</option>
+          <option value="pa" {% if bundle.user.preferredLanguage == "pa" %}selected{% endif %}>Punjabi</option>
+        </select>
+      </div>
+
+      <div class="col-12 d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-ks-primary">Save Buyer Profile</button>
+        <a href="{% url 'profiles:buyer_dashboard' %}" class="btn btn-ks-outline">Cancel</a>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

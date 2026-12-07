@@ -1,0 +1,173 @@
+{% extends "dashboards/_dashboard_base.html" %}
+
+{% block sidebar_nav %}
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'profiles:buyer_dashboard' %}">
+  <i class="bi bi-house-door me-2" aria-hidden="true"></i>Dashboard Overview
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'profiles:buyer_profile' %}">
+  <i class="bi bi-building me-2" aria-hidden="true"></i>Buyer Profile
+</a>
+<a class="nav-link active fw-semibold text-ks-green bg-success-subtle rounded-2 px-3 py-2" href="{% url 'listings:buyer_browse' %}">
+  <i class="bi bi-search me-2" aria-hidden="true"></i>Browse Crops
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'offers:buyer_offers' %}">
+  <i class="bi bi-send-check me-2" aria-hidden="true"></i>My Submitted Offers
+</a>
+<a class="nav-link text-ks-ink rounded-2 px-3 py-2" href="{% url 'orders:buyer_orders' %}">
+  <i class="bi bi-bag-check me-2" aria-hidden="true"></i>Orders
+</a>
+{% endblock %}
+
+{% block dashboard_main %}
+<div class="ks-card p-4 mb-4">
+  <h1 class="h3 mb-1">Buyer Crop Discovery</h1>
+  <p class="small text-ks-muted mb-0">
+    Search active produce lots by crop, variety, district, available quantity, and asking price.
+  </p>
+</div>
+
+{% if firebase_error %}
+<div class="alert alert-warning small mb-4">{{ firebase_error }}</div>
+{% endif %}
+
+<form method="get" action="{% url 'listings:buyer_browse' %}" class="ks-card p-3 p-md-4 mb-4">
+  <div class="row g-3 small">
+    <div class="col-md-4">
+      <label class="form-label fw-semibold">Keyword Search</label>
+      <input type="text" class="form-control" name="q" value="{{ filters.q }}" placeholder="Crop, variety, or title...">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold">Crop</label>
+      <select class="form-select" name="cropId">
+        <option value="">All Crops</option>
+        {% for c in crops %}
+        <option value="{{ c.cropId }}" {% if filters.cropId == c.cropId %}selected{% endif %}>{{ c.cropName }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold">Variety</label>
+      <select class="form-select" name="varietyId">
+        <option value="">All Varieties</option>
+        {% for v in varieties %}
+        <option value="{{ v.varietyId }}" {% if filters.varietyId == v.varietyId %}selected{% endif %}>{{ v.varietyName }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label fw-semibold">State</label>
+      <select class="form-select" name="stateCode">
+        <option value="">Punjab &amp; Haryana</option>
+        <option value="PB" {% if filters.stateCode == "PB" %}selected{% endif %}>Punjab</option>
+        <option value="HR" {% if filters.stateCode == "HR" %}selected{% endif %}>Haryana</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label fw-semibold">District</label>
+      <input type="text" class="form-control" name="districtName" list="ks-buyer-districts" value="{{ filters.districtName }}" placeholder="e.g., Ludhiana">
+      <datalist id="ks-buyer-districts">
+        {% for d in punjab_districts %}<option value="{{ d }}">{% endfor %}
+        {% for d in haryana_districts %}<option value="{{ d }}">{% endfor %}
+      </datalist>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label fw-semibold">Quality Grade</label>
+      <select class="form-select" name="gradeId">
+        <option value="">All Grades</option>
+        {% for g in grades %}
+        <option value="{{ g.gradeId }}" {% if filters.gradeId == g.gradeId %}selected{% endif %}>{{ g.gradeCode }} — {{ g.gradeName }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label fw-semibold">Sort By</label>
+      <select class="form-select" name="sort">
+        <option value="newest" {% if filters.sort == "newest" %}selected{% endif %}>Newest First</option>
+        <option value="price_asc" {% if filters.sort == "price_asc" %}selected{% endif %}>Price: Low to High</option>
+        <option value="price_desc" {% if filters.sort == "price_desc" %}selected{% endif %}>Price: High to Low</option>
+        <option value="quantity_desc" {% if filters.sort == "quantity_desc" %}selected{% endif %}>Quantity: High to Low</option>
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label fw-semibold">Min Quantity</label>
+      <input type="number" min="1" class="form-control" name="minQuantity" value="{{ filters.minQuantity }}" placeholder="e.g., 10">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label fw-semibold">Max Quantity</label>
+      <input type="number" min="1" class="form-control" name="maxQuantity" value="{{ filters.maxQuantity }}" placeholder="e.g., 100">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label fw-semibold">Min Price (INR)</label>
+      <input type="text" class="form-control" name="minPriceInr" value="{{ filters.minPriceInr }}" placeholder="e.g., 2000">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label fw-semibold">Max Price (INR)</label>
+      <input type="text" class="form-control" name="maxPriceInr" value="{{ filters.maxPriceInr }}" placeholder="e.g., 4000">
+    </div>
+
+    <div class="col-12 d-flex gap-2">
+      <button type="submit" class="btn btn-ks-primary btn-sm px-4">
+        <i class="bi bi-funnel" aria-hidden="true"></i>
+        <span>Apply Filters</span>
+      </button>
+      <a href="{% url 'listings:buyer_browse' %}" class="btn btn-ks-outline btn-sm">Clear All</a>
+    </div>
+  </div>
+</form>
+
+<div class="d-flex justify-content-between align-items-center mb-3 small text-ks-muted">
+  <span>Showing <strong>{{ listings|length }}</strong> active listing{{ listings|length|pluralize }}</span>
+</div>
+
+<div class="row g-4">
+  {% for item in listings %}
+  <div class="col-md-6">
+    <article class="ks-card p-4 h-100 d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="ks-badge-verified">{{ item.gradeCode }}</span>
+        <span class="badge text-bg-{{ item.statusColor }}">{{ item.statusLabel }}</span>
+      </div>
+
+      <h2 class="h5 mb-1">{{ item.title }}</h2>
+      <p class="small text-ks-muted mb-2">{{ item.cropName }} · {{ item.varietyName }}</p>
+      <p class="small text-ks-muted mb-3">
+        <i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ item.districtName }}, {{ item.stateName }}
+      </p>
+
+      <div class="row g-2 p-2 rounded-3 mb-3" style="background-color: var(--ks-cream);">
+        <div class="col-6">
+          <span class="d-block small text-ks-muted">Available</span>
+          <strong>{{ item.availableQuantity }} {{ item.unitCode }}</strong>
+        </div>
+        <div class="col-6">
+          <span class="d-block small text-ks-muted">Asking Rate</span>
+          <strong class="text-ks-green">INR {{ item.askingPriceInr }} / {{ item.unitCode }}</strong>
+        </div>
+      </div>
+
+      <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center small">
+        <span class="text-ks-muted">
+          Seller: <strong>{{ item.sellerPublicProfile.displayName }}</strong>
+          {% if item.sellerPublicProfile.verificationBadge == "verified" %}
+          <i class="bi bi-patch-check-fill text-success ms-1" title="Verified Seller" aria-hidden="true"></i>
+          {% endif %}
+        </span>
+        <a href="{% url 'listings:buyer_listing_detail' item.listingId %}" class="btn btn-ks-primary btn-sm">
+          View Details
+        </a>
+      </div>
+    </article>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="ks-card p-5 text-center">
+      <h2 class="h5 mb-2">No Active Listings Match Your Search</h2>
+      <p class="small text-ks-muted mb-3">Try broadening your district, crop, quantity, or price range.</p>
+      <a href="{% url 'listings:buyer_browse' %}" class="btn btn-ks-outline btn-sm">Reset Filters</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
